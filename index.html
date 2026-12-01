@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- SheetJS para leer archivos Excel (.xlsx / .xls) con múltiples pestañas -->
+  <!-- SheetJS para leer y exportar archivos Excel (.xlsx / .xls) con múltiples pestañas -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     // Configuración oficial de Firebase Firestore en tiempo real (paa-cee-26-27)
@@ -47,7 +47,8 @@
         const firebaseConfig = window.CUSTOM_FIREBASE_CONFIG;
         if (!firebaseConfig || !firebaseConfig.apiKey) return;
 
-        const appId = 'paa-cee-2026-27';
+        // Entorno aislado de pruebas (para el original usar 'paa-cee-2026-27')
+        const appId = 'paa-cee-2026-27-test';
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
@@ -346,7 +347,7 @@
             <span id="header-role-pill" class="hidden lg:inline px-1.5 py-0.5 rounded bg-brand-500 text-brand-900 text-[10px] font-extrabold uppercase"></span>
           </button>
 
-          <!-- Selector Dual exclusivo para Dirección (Bettiga, Cociglio, Soria): Modo Dirección vs Modo Docente -->
+          <!-- Selector Dual exclusivo para Dirección (Bettiga, Cociglio, Soria, Torres): Modo Dirección vs Modo Docente -->
           <div id="direccion-dual-mode-switch" class="hidden inline-flex items-center bg-brand-800 p-1 rounded-xl border border-ceeGold-400/50">
             <button type="button" id="btn-dual-DIRECCION" onclick="switchDireccionMode('DIRECCION')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer">
               Dirección
@@ -361,12 +362,18 @@
             <span class="hidden sm:inline">+ Agregar Curso</span>
           </button>
 
+          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar mis cursos y planillas en formato Excel (.xlsx)">
+            <i class="fa-solid fa-file-excel"></i>
+            <span class="hidden lg:inline">Excel</span>
+          </button>
+
           <button type="button" onclick="forceRealtimeRefresh()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Sincronizar ahora con otros dispositivos">
             <i class="fa-solid fa-rotate text-ceeGold-400"></i>
             <span class="hidden lg:inline">Actualizar</span>
           </button>
 
-         <button type="button" id="header-backup-btn" onclick="openBackupModal()" class="hidden inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldar o restaurar todos los datos cargados">
+          <!-- Botón de Respaldo .JSON exclusivo para Dirección y Ref. de Preceptores -->
+          <button type="button" id="header-backup-btn" onclick="openBackupModal()" class="hidden inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldar o restaurar copia técnica completa (.json)">
             <i id="cloud-sync-icon" class="fa-solid fa-cloud-check text-emerald-400"></i>
             <span id="cloud-sync-label" class="hidden xl:inline">Tiempo Real OK</span>
           </button>
@@ -626,7 +633,7 @@
           </select>
         </div>
         <div class="flex items-center gap-2">
-         <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
             <i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)
           </button>
           <button type="button" onclick="printPlanillaSheet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
@@ -675,7 +682,7 @@
     <section id="view-sync" class="hidden space-y-4">
       <div id="sync-readonly-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 flex items-center gap-3 text-xs font-medium">
         <i class="fa-solid fa-lock text-amber-600 text-base"></i>
-        <span>Vista de solo lectura: la modificación de la nómina de alumnos por curso y correos institucionales está restringida exclusivamente a <strong>Modo Dirección</strong> (Bettiga, Cociglio, Soria) y <strong>Modo Ref. de Preceptores</strong> (Angelucci).</span>
+        <span>Vista de solo lectura: la modificación de la nómina de alumnos por curso y correos institucionales está restringida exclusivamente a <strong>Modo Dirección</strong> (Bettiga, Cociglio, Soria, Torres) y <strong>Modo Ref. de Preceptores</strong> (Angelucci).</span>
       </div>
 
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
@@ -726,8 +733,8 @@
             <button type="button" onclick="toggleGasGuideModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs cursor-pointer">
               <i class="fa-solid fa-code mr-1"></i> Ver Código para Google Drive
             </button>
-            <button type="button" onclick="exportAllRecordsCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
-              Descargar CSV
+            <button type="button" onclick="exportTeacherExcelXLSX()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white cursor-pointer">
+              Descargar Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -806,7 +813,7 @@ function doPost(e) {
                 <span class="font-display font-bold text-brand-900 text-sm">Dirección</span>
                 <i class="fa-solid fa-building-columns text-brand-600"></i>
               </div>
-              <p class="text-[11px] text-slate-600">Bettiga · Cociglio · Soria</p>
+              <p class="text-[11px] text-slate-600">Bettiga · Cociglio · Soria · Torres</p>
             </button>
 
             <button type="button" id="aviso-target-REF_PRECEPTORES" onclick="selectAvisoTarget('REF_PRECEPTORES')"
@@ -885,7 +892,7 @@ function doPost(e) {
     </section>
   </main>
 
-  <!-- Modal Respaldo y Recuperación de Datos -->
+  <!-- Modal Respaldo y Recuperación de Datos (Exclusivo Dirección / Ref. Preceptores) -->
   <div id="backup-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
@@ -903,9 +910,14 @@ function doPost(e) {
         </div>
 
         <div class="space-y-2">
+          <button type="button" onclick="exportTeacherExcelXLSX()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Descargar Planillas en Excel (.xlsx)</span>
+          </button>
+
           <button type="button" onclick="downloadFullBackupJSON()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
             <i class="fa-solid fa-download"></i>
-            <span>Descargar Copia de Respaldo (.json)</span>
+            <span>Descargar Copia Técnica Completa (.json)</span>
           </button>
 
           <label class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2">
@@ -1046,8 +1058,8 @@ function doPost(e) {
   <script>
     // ==================== CONSTANTES Y ESTADO GLOBAL ====================
     const INSTITUTIONAL_ACCESS_CODE = '983';
-    const LOCAL_STATE_KEY = 'paa_cee_local_state_26_27';
-    const LOCAL_ROSTERS_KEY = 'paa_cee_local_rosters_26_27';
+    const LOCAL_STATE_KEY = 'paa_cee_local_state_26_27_test';
+    const LOCAL_ROSTERS_KEY = 'paa_cee_local_rosters_26_27_test';
     const GAS_URL_KEY = 'paa_cee_gas_url_26_27';
     const DEFAULT_INSTITUTIONAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbw1TnAXTjHnqhwF9AiUCj_KPz5HLWdLKp1ffwaiifeutvchNxVwdMCb80Fo5W8_zAXx/exec';
 
@@ -1077,19 +1089,19 @@ function doPost(e) {
     const DOCENTES_DB = [
       'ANGELUCCI, ALEJANDRO', 'AQUINO, JESSICA DAIANA', 'AYALA, JONATAN GASTÓN', 'BATISTA, GRISELDA SILVANA',
       'BENÍTEZ, LUIS SEBASTIÁN', 'BETTIGA, NICOLÁS MARTÍN', 'BLANCO, NOELIA CONSTANZA', 'BURAK, PAULA AGUSTINA',
-      'CABRERA, DÉBORA INÉS', 'CARMONA PIRO, JUAN PABLO', 'CARULLO, MATEO', 'CASTRO, CANDELA',
+      'CABRERA, DÉBORA INÉS', 'CANALE, NICOLÁS JOSÉ', 'CARMONA PIRO, JUAN PABLO', 'CARULLO, MATEO', 'CASTRO, CANDELA',
       'CHAIT, SILVANA', 'CHOREN, MARA NATALIA', 'COCIGLIO, MELINA', 'CORREA, WALTER JOSÉ',
       'CURA, CECILIA YANINA', 'DA CRUZ, LUCÍA BELÉN', 'DELGADO, DANIELA BELÉN', 'DI STEFANO, GERARDO DAMIÁN',
       'FAVA, MARÍA CAROLINA', 'FERNÁNDEZ, JUAN CRUZ', 'GOITIA, STELLA MARIS', 'GÓMEZ, JONATHAN SAÚL',
-      'GONZÁLEZ, ADRIÁN MIGUEL', 'GONZÁLEZ, NICOLÁS JORGE', 'GROSSMAN, ISMAEL', 'IIZZA, MARÍA SOL',
-      'LIONELLO, ROCÍO MARÍA CRUZ', 'LUNA, DIEGO MARTÍN', 'MAZA, GUILLERMO', 'MERCADAL, ARACELI MAGALÍ',
-      'MEZZAPESA, PABLO SEBASTIÁN', 'NEIBERT, INGRID', 'PAOLUCCI, VANESA BEATRIZ', 'PARELLA, SOFÍA AILÍN',
+      'GONZÁLEZ, ADRIÁN MIGUEL', 'GONZÁLEZ, NICOLÁS JORGE', 'GROSSMAN, ISMAEL',
+      'LIONELLO, ROCÍO MARÍA CRUZ', 'LIZZA, MARÍA SOL', 'LUNA, DIEGO MARTÍN', 'MAZA, GUILLERMO', 'MERCADAL, ARACELI MAGALÍ',
+      'MEZZAPESA, PABLO SEBASTIÁN', 'NEIBERT, INGRID', 'PAOLUCCI, VANESA BEATRIZ', 'PARRELLA, SOFÍA AILÍN',
       'QUIROGA, MARÍA NAIDA', 'ROMEO GÜIDA, GRACIELA ELIDA', 'SAFIGUEROA, SERGIO PABLO', 'SILVA, ALFREDO EZEQUIEL',
       'SORIA, MIRNA NATALIA', 'TORRES, MAURICIO LEONARDO', 'UGOLINI, FLORENCIA ANDREA', 'WITTENBERG, FLORENCIA',
       'ZÁRATE, NICOLÁS'
     ];
 
-const PRESET_DOCENTES_EMAILS = {
+    const PRESET_DOCENTES_EMAILS = {
       'ANGELUCCI, ALEJANDRO': 'alejandro.angelucci@vaneduc.edu.ar',
       'AQUINO, JESSICA DAIANA': 'jessicadaiana.aquino@vaneduc.edu.ar',
       'AYALA, JONATAN GASTÓN': 'jonatangaston.ayala@vaneduc.edu.ar',
@@ -1138,7 +1150,7 @@ const PRESET_DOCENTES_EMAILS = {
       'ZÁRATE, NICOLÁS': 'nicolas.zarate@vaneduc.edu.ar'
     };
 
-   const DIRECCION_SURNAMES = ['BETTIGA', 'COCIGLIO', 'SORIA', 'TORRES'];
+    const DIRECCION_SURNAMES = ['BETTIGA', 'COCIGLIO', 'SORIA', 'TORRES'];
     const REF_PRECEPTORES_SURNAMES = ['ANGELUCCI'];
     const PRECEPTOR_SURNAMES = ['CARULLO', 'CASTRO', 'CORREA', 'LUNA', 'DISTEFANO', 'DACRUZ'];
 
@@ -1637,6 +1649,10 @@ const PRESET_DOCENTES_EMAILS = {
     window.updateCloudSyncBadge = updateCloudSyncBadge;
 
     function openBackupModal() {
+      if (!canManageRosters()) {
+        showToast('Acceso exclusivo para Dirección y Ref. de Preceptores', 'warning');
+        return;
+      }
       const totalRecs = appState.records.length;
       const totalCourses = new Set(appState.records.map(r => `${r.curso}__${r.espacio}`)).size;
       const summary = document.getElementById('backup-stats-summary');
@@ -1651,6 +1667,7 @@ const PRESET_DOCENTES_EMAILS = {
     }
 
     function downloadFullBackupJSON() {
+      if (!canManageRosters()) return;
       const backupObj = {
         app: 'PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27 - CEE',
         exportedAt: new Date().toISOString(),
@@ -1670,6 +1687,7 @@ const PRESET_DOCENTES_EMAILS = {
     }
 
     function restoreFullBackupJSON(event) {
+      if (!canManageRosters()) return;
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2023,6 +2041,7 @@ const PRESET_DOCENTES_EMAILS = {
       const adminEmailsCard = document.getElementById('admin-emails-card');
       const adminGasCard = document.getElementById('admin-gas-card');
       const readonlyBanner = document.getElementById('sync-readonly-banner');
+      const backupBtn = document.getElementById('header-backup-btn');
 
       if (rolePill) {
         rolePill.textContent = getRoleLabel(activeUserRole);
@@ -2057,7 +2076,6 @@ const PRESET_DOCENTES_EMAILS = {
       }
 
       const isAdminRoster = canManageRosters();
-      const backupBtn = document.getElementById('header-backup-btn');
       if (backupBtn) backupBtn.classList.toggle('hidden', !isAdminRoster);
       if (rosterActions) rosterActions.classList.toggle('hidden', !isAdminRoster);
       if (adminEmailsCard) adminEmailsCard.classList.toggle('hidden', !isAdminRoster);
@@ -3011,7 +3029,7 @@ const PRESET_DOCENTES_EMAILS = {
       showToast(`Curso ${curso} · ${espacio} cargado (${addedCount} nuevo/s). Paso 1: definí los Planes / Contenidos.`);
     }
 
-    // ==================== PLANILLA OFICIAL Y PDF ====================
+    // ==================== PLANILLA OFICIAL, EXCEL (.XLSX) Y PDF ====================
     function renderPlanillaView() {
       const sheet = document.getElementById('printable-sheet');
       if (!sheet) return;
@@ -3248,7 +3266,6 @@ const PRESET_DOCENTES_EMAILS = {
           { wch: 20 }, { wch: 28 }
         ];
 
-        // Excel limita el nombre de cada pestaña a 31 caracteres sin símbolos especiales
         let baseName = `${curso} ${espacio}`.replace(/[\\/?*[\]:]/g, '').slice(0, 28).trim();
         let sheetName = baseName || 'Planilla';
         let suffix = 2;
@@ -3265,7 +3282,7 @@ const PRESET_DOCENTES_EMAILS = {
       XLSX.writeFile(wb, `Planilla_PAA_${ownerTag}_${dateTag}.xlsx`);
       showToast(`Excel descargado con ${groups.size} pestaña(s)`);
     }
-    
+
     function exportCurrentSpaceCSV() {
       const records = getFilteredRecords();
       if (records.length === 0) {
@@ -3513,7 +3530,7 @@ const PRESET_DOCENTES_EMAILS = {
     function updateAvisoPreview() {
       let emails = [];
       if (currentAvisoTarget === 'DIRECCION') {
-        emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar'];
+        emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar', 'mauricio.torres@vaneduc.edu.ar'];
       } else if (currentAvisoTarget === 'REF_PRECEPTORES') {
         emails = ['alejandro.angelucci@vaneduc.edu.ar'];
       } else {
