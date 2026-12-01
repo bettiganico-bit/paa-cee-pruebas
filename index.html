@@ -366,7 +366,7 @@
             <span class="hidden lg:inline">Actualizar</span>
           </button>
 
-          <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldar o restaurar todos los datos cargados">
+         <button type="button" id="header-backup-btn" onclick="openBackupModal()" class="hidden inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldar o restaurar todos los datos cargados">
             <i id="cloud-sync-icon" class="fa-solid fa-cloud-check text-emerald-400"></i>
             <span id="cloud-sync-label" class="hidden xl:inline">Tiempo Real OK</span>
           </button>
@@ -626,8 +626,8 @@
           </select>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="exportCurrentSpaceCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+         <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)
           </button>
           <button type="button" onclick="printPlanillaSheet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
             <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
@@ -2057,6 +2057,8 @@ const PRESET_DOCENTES_EMAILS = {
       }
 
       const isAdminRoster = canManageRosters();
+      const backupBtn = document.getElementById('header-backup-btn');
+      if (backupBtn) backupBtn.classList.toggle('hidden', !isAdminRoster);
       if (rosterActions) rosterActions.classList.toggle('hidden', !isAdminRoster);
       if (adminEmailsCard) adminEmailsCard.classList.toggle('hidden', !isAdminRoster);
       if (adminGasCard) adminGasCard.classList.toggle('hidden', !isAdminRoster);
@@ -3159,6 +3161,111 @@ const PRESET_DOCENTES_EMAILS = {
       }
     }
 
+    function exportTeacherExcelXLSX() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Librería de Excel no disponible', 'error');
+        return;
+      }
+
+      const allowed = getAllowedCoursesForCurrentUser();
+      const scopeRecords = appState.records.filter(r => {
+        if (allowed && !allowed.includes(r.curso)) return false;
+        if (selectedDocente && selectedDocente !== 'ALL' && !isDocenteAssignedToRecord(r, selectedDocente)) return false;
+        return true;
+      });
+
+      if (scopeRecords.length === 0) {
+        showToast('No hay cursos ni estudiantes cargados para exportar', 'warning');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const groups = new Map();
+
+      scopeRecords.forEach(r => {
+        const key = `${r.curso}__${r.espacio}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(r);
+      });
+
+      const usedSheetNames = new Set();
+
+      Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es')).forEach(([key, recs]) => {
+        const [curso, espacio] = key.split('__');
+        recs.sort((a, b) => (a.estudiante || '').localeCompare(b.estudiante || '', 'es'));
+
+        const headers = [
+          'N°', 'Estudiante', 'Planes / Contenidos Adeudados',
+          'Dic C1', 'Dic C2', 'Dic C3', 'Dic C4', 'Dic C5', 'Dic C6', '1° Cierre (Dic)',
+          'Feb C1', 'Feb C2', 'Feb C3', 'Feb C4', 'Feb C5', 'Feb C6', '2° Cierre (Feb)',
+          'Calificación Final', 'Docente(s)'
+        ];
+
+        const formatCell = (encObj, inst, c) => {
+          const it = (encObj && encObj[`${inst}_${c}`]) || {};
+          if (!it.asistencia && !it.nota && !it.avance) return '';
+          const code = it.asistencia === 'Presente' ? 'P' : it.asistencia === 'Ausente' ? 'A' : it.asistencia === 'Justificado' ? 'J' : '';
+          const notaStr = it.nota ? ` (${it.nota})` : '';
+          const avStr = it.avance ? ` - ${it.avance}` : '';
+          return `${code}${notaStr}${avStr}`.trim();
+        };
+
+        const rows = recs.map((r, idx) => [
+          idx + 1,
+          r.estudiante || '',
+          buildContenidosLabel(r) || '-',
+          formatCell(r.encuentros, 'DIC', 1),
+          formatCell(r.encuentros, 'DIC', 2),
+          formatCell(r.encuentros, 'DIC', 3),
+          formatCell(r.encuentros, 'DIC', 4),
+          formatCell(r.encuentros, 'DIC', 5),
+          formatCell(r.encuentros, 'DIC', 6),
+          r.cierreDic || '',
+          formatCell(r.encuentros, 'FEB', 1),
+          formatCell(r.encuentros, 'FEB', 2),
+          formatCell(r.encuentros, 'FEB', 3),
+          formatCell(r.encuentros, 'FEB', 4),
+          formatCell(r.encuentros, 'FEB', 5),
+          formatCell(r.encuentros, 'FEB', 6),
+          r.cierreFeb || '',
+          r.califFinal || '',
+          getRecordDocentes(r).join(' / ')
+        ]);
+
+        const aoa = [
+          [`COLEGIO E. ECHEVERRÍA - PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27`],
+          [`Curso: ${curso} | Espacio: ${espacio}`],
+          [],
+          headers,
+          ...rows
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [
+          { wch: 5 }, { wch: 30 }, { wch: 28 },
+          { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 },
+          { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 },
+          { wch: 20 }, { wch: 28 }
+        ];
+
+        // Excel limita el nombre de cada pestaña a 31 caracteres sin símbolos especiales
+        let baseName = `${curso} ${espacio}`.replace(/[\\/?*[\]:]/g, '').slice(0, 28).trim();
+        let sheetName = baseName || 'Planilla';
+        let suffix = 2;
+        while (usedSheetNames.has(sheetName)) {
+          sheetName = `${baseName.slice(0, 26)}_${suffix++}`;
+        }
+        usedSheetNames.add(sheetName);
+
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      });
+
+      const ownerTag = (loggedTeacher || selectedDocente || 'CEE').split(',')[0].replace(/\s+/g, '_');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Planilla_PAA_${ownerTag}_${dateTag}.xlsx`);
+      showToast(`Excel descargado con ${groups.size} pestaña(s)`);
+    }
+    
     function exportCurrentSpaceCSV() {
       const records = getFilteredRecords();
       if (records.length === 0) {
