@@ -311,10 +311,17 @@
   <!-- Encabezado Institucional -->
   <header class="no-print bg-brand-900 text-white border-b-4 border-ceeGold-400 sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Logo y Título -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-11 rounded-xl bg-brand-500 p-1 flex items-center justify-center shrink-0 shadow-sm border border-brand-400/50">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+        <!-- Botón Volver + Logo y Título -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" id="global-back-btn" onclick="goBackOneStep()" disabled
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 disabled:opacity-40 disabled:pointer-events-none text-ceeGold-400 border border-brand-600 text-xs font-bold transition cursor-pointer shrink-0"
+            title="Volver a la pantalla anterior">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="hidden md:inline">Volver</span>
+          </button>
+
+          <div class="w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-brand-500 p-1 flex items-center justify-center shrink-0 shadow-sm border border-brand-400/50">
             <svg viewBox="0 0 180 215" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 10 H168 V145 C168 182 90 205 90 205 C90 205 12 182 12 145 Z" fill="#39AEA9"/>
               <path d="M20 18 H160 V142 C160 173 90 194 90 194 C90 194 20 173 20 142 Z" fill="none" stroke="#0F2928" stroke-width="6"/>
@@ -324,58 +331,52 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="font-display font-bold text-white text-xs sm:text-base truncate tracking-tight">PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27 - CEE</h1>
-            </div>
+            <h1 class="font-display font-bold text-white text-xs sm:text-base truncate tracking-tight">PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27 - CEE</h1>
             <p class="text-[11px] text-brand-200 truncate">Colegio E. Echeverría · Diciembre / Febrero</p>
           </div>
         </div>
 
         <!-- Selector Rápido de Rol / Docente y Sincronización -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2">
           <div id="header-teacher-filter-box" class="hidden md:flex items-center gap-2 bg-brand-800 px-3 py-1.5 rounded-xl border border-brand-700">
             <i class="fa-solid fa-envelope-circle-check text-ceeGold-400 text-xs"></i>
             <label for="global-teacher-select" class="text-xs font-medium text-brand-200">Vista:</label>
-            <select id="global-teacher-select" onchange="onGlobalDocenteChange()" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer max-w-[210px] truncate">
+            <select id="global-teacher-select" onchange="onGlobalDocenteChange()" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer max-w-[180px] truncate">
               <option value="ALL" class="text-slate-900">Todos los docentes</option>
             </select>
           </div>
 
-          <button onclick="openLoginModal()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Cambiar usuario o cerrar sesión">
+          <button onclick="openLoginModal()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-white text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Cambiar usuario o cerrar sesión">
             <i class="fa-solid fa-user-shield text-ceeGold-400"></i>
-            <span id="header-user-badge" class="hidden sm:inline">Ingresar</span>
-            <span id="header-role-pill" class="hidden lg:inline px-1.5 py-0.5 rounded bg-brand-500 text-brand-900 text-[10px] font-extrabold uppercase"></span>
+            <span id="header-user-badge" class="hidden sm:inline max-w-[105px] truncate">Ingresar</span>
+            <span id="header-role-pill" class="hidden xl:inline px-1.5 py-0.5 rounded bg-brand-500 text-brand-900 text-[10px] font-extrabold uppercase"></span>
           </button>
 
-          <!-- Selector Dual exclusivo para Dirección (Bettiga, Cociglio, Soria, Torres): Modo Dirección vs Modo Docente -->
+          <!-- Selector Dual exclusivo para Dirección (Bettiga, Cociglio, Soria, Torres) -->
           <div id="direccion-dual-mode-switch" class="hidden inline-flex items-center bg-brand-800 p-1 rounded-xl border border-ceeGold-400/50">
-            <button type="button" id="btn-dual-DIRECCION" onclick="switchDireccionMode('DIRECCION')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer">
+            <button type="button" id="btn-dual-DIRECCION" onclick="switchDireccionMode('DIRECCION')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer">
               Dirección
             </button>
-            <button type="button" id="btn-dual-DOCENTE" onclick="switchDireccionMode('DOCENTE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer">
+            <button type="button" id="btn-dual-DOCENTE" onclick="switchDireccionMode('DOCENTE')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer">
               Docente
             </button>
           </div>
 
-          <button type="button" id="header-add-course-btn" onclick="openAddStudentModal()" class="hidden inline-flex items-center gap-1.5 bg-brand-500 hover:bg-brand-400 text-brand-900 text-xs sm:text-sm font-bold px-3 sm:px-4 py-2 rounded-xl shadow-xs transition cursor-pointer">
-            <i class="fa-solid fa-folder-plus"></i>
-            <span class="hidden sm:inline">+ Agregar Curso</span>
+          <!-- Botón unificado de Guardado / Sincronización en tiempo real -->
+          <button type="button" onclick="forceRealtimeRefresh()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Estado de guardado en la nube (tocá para sincronizar ahora)">
+            <i id="cloud-sync-icon" class="fa-solid fa-cloud-check text-emerald-400"></i>
+            <span id="cloud-sync-label" class="text-[11px] sm:text-xs font-bold text-emerald-300">Guardado</span>
           </button>
 
-          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar mis cursos y planillas en formato Excel (.xlsx)">
+          <!-- Botón Descargar en Excel (.xlsx) -->
+          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar mis cursos y planillas en Excel">
             <i class="fa-solid fa-file-excel"></i>
-            <span class="hidden lg:inline">Excel</span>
-          </button>
-
-          <button type="button" onclick="forceRealtimeRefresh()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Sincronizar ahora con otros dispositivos">
-            <i class="fa-solid fa-rotate text-ceeGold-400"></i>
-            <span class="hidden lg:inline">Actualizar</span>
+            <span class="hidden sm:inline">Descargar en Excel</span>
           </button>
 
           <!-- Botón de Respaldo .JSON exclusivo para Dirección y Ref. de Preceptores -->
-          <button type="button" id="header-backup-btn" onclick="openBackupModal()" class="hidden inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-semibold px-2.5 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldar o restaurar copia técnica completa (.json)">
-            <i id="cloud-sync-icon" class="fa-solid fa-cloud-check text-emerald-400"></i>
-            <span id="cloud-sync-label" class="hidden xl:inline">Tiempo Real OK</span>
+          <button type="button" id="header-backup-btn" onclick="openBackupModal()" class="hidden inline-flex items-center justify-center bg-brand-800 hover:bg-brand-700 text-ceeGold-400 text-xs font-semibold p-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Respaldo técnico completo (.json)">
+            <i class="fa-solid fa-database"></i>
           </button>
         </div>
       </div>
@@ -428,9 +429,17 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="btn-delete-current-course" onclick="requestDeleteCurrentCourse()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer" title="Eliminar este curso/espacio si fue agregado por error">
+            <!-- Ícono Lápiz: Editar curso activo -->
+            <button type="button" id="btn-edit-current-course" onclick="toggleEditCourseDrawer()"
+              class="hidden w-9 h-9 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-sm transition cursor-pointer"
+              title="Editar curso (agregar/quitar alumnos, sumar colegas o cambiar fechas)">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <!-- Ícono Balde: Eliminar curso activo -->
+            <button type="button" id="btn-delete-current-course" onclick="requestDeleteCurrentCourse()"
+              class="hidden w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-sm transition cursor-pointer"
+              title="Eliminar curso">
               <i class="fa-solid fa-trash-can"></i>
-              <span class="hidden sm:inline">Eliminar Curso</span>
             </button>
             <button type="button" onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
               <i class="fa-solid fa-folder-plus"></i>
@@ -438,6 +447,58 @@
             </button>
           </div>
         </div>
+
+        <!-- Panel desplegable de Edición Rápida del Curso (se abre con el ícono Lápiz) -->
+        <div id="edit-course-drawer" class="hidden bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-amber-200/80 pb-2.5">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-amber-700"></i>
+              <h3 class="font-display font-bold text-amber-950 text-xs sm:text-sm">
+                Editar Curso · <span id="edit-course-drawer-title" class="text-brand-800"></span>
+              </h3>
+            </div>
+            <button type="button" onclick="toggleEditCourseDrawer(false)" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-2 py-1 rounded-lg hover:bg-white cursor-pointer" title="Cerrar editor">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Bloque Colegas / Co-docencia -->
+            <div class="bg-white rounded-xl p-3 border border-amber-200/80 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-group text-amber-600"></i>
+                <span>Equipo Docente (Co-docencia / Laboratorios)</span>
+              </div>
+              <div id="drawer-equipo-badges" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex items-center gap-1.5 pt-1">
+                <select id="drawer-codocente-select" class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 focus:border-brand-500 focus:outline-none"></select>
+                <button type="button" onclick="addCoDocenteFromDrawer()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                  + Sumar
+                </button>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                <button type="button" onclick="toggleEditCourseDrawer(false); setCursoSubView('fechas', true)" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold cursor-pointer">
+                  <i class="fa-regular fa-calendar mr-1"></i>Cambiar Fechas
+                </button>
+                <button type="button" onclick="toggleEditCourseDrawer(false); setCursoSubView('planes', true)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold cursor-pointer">
+                  <i class="fa-solid fa-list-check mr-1"></i>Editar Planes
+                </button>
+              </div>
+            </div>
+
+            <!-- Bloque Estudiantes del Curso -->
+            <div class="bg-white rounded-xl p-3 border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-users text-brand-600 mr-1"></i>Estudiantes en este curso</span>
+                <button type="button" onclick="toggleEditCourseDrawer(false); openAddStudentModal()" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold cursor-pointer">
+                  + Agregar Alumnos
+                </button>
+              </div>
+              <div id="drawer-students-list" class="max-h-40 overflow-y-auto space-y-1 pr-1"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Confirmación segura para eliminar curso -->
         <div id="confirm-delete-course-banner" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs text-rose-900 font-medium">
@@ -449,7 +510,9 @@
             <button type="button" onclick="confirmDeleteCurrentCourse()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Sí, eliminar curso</button>
           </div>
         </div>
+
         <div id="mis-comisiones-pills" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
         <!-- Barra de Equipo Docente Compartido (Laboratorios / Co-docencia) -->
         <div id="equipo-docente-bar" class="hidden pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5" id="equipo-docente-badges"></div>
@@ -549,9 +612,13 @@
             </div>
           </div>
           <div id="planes-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-          <div class="pt-3 border-t border-slate-100 flex justify-end">
-            <button type="button" onclick="setCursoSubView('fechas', true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
-              <span>Listo · Continuar al Paso 2: Fechas</span>
+          <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2">
+            <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Volver</span>
+            </button>
+            <button type="button" onclick="saveState(); showToast('Planes guardados'); setCursoSubView('fechas', true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
+              <span>Guardar y pasar a Fechas</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -574,8 +641,8 @@
               <i class="fa-solid fa-arrow-left"></i>
               <span>Volver a Planes</span>
             </button>
-            <button type="button" onclick="setCursoSubView('estudiantes', true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
-              <span>Listo · Continuar al Paso 3: Estudiantes</span>
+            <button type="button" onclick="saveState(); showToast('Fechas guardadas'); setCursoSubView('estudiantes', true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
+              <span>Guardar y pasar a Estudiantes</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -584,7 +651,13 @@
         <!-- PASO 3: ESTUDIANTES Y RECORRIDO -->
         <div id="estudiantes-subview" class="space-y-3">
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div id="clase-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <button type="button" onclick="setCursoSubView('fechas', true)" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer" title="Volver al paso de Fechas">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="hidden sm:inline">Fechas</span>
+              </button>
+              <div id="clase-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            </div>
             <div class="flex items-center gap-2 bg-brand-50/80 border border-brand-200 rounded-xl px-3 py-1.5">
               <i class="fa-regular fa-calendar text-brand-700 text-xs"></i>
               <label for="clase-fecha-input" id="clase-fecha-label" class="text-xs font-bold text-brand-900">Fecha Clase 1:</label>
@@ -610,10 +683,13 @@
           <div id="students-cards-container" class="space-y-2.5"></div>
 
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-2.5">
-            <p class="text-xs text-slate-600 font-medium text-center sm:text-left">¿Terminaste de cargar los estudiantes de este curso?</p>
-            <button type="button" onclick="switchTab('planilla')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
+            <button type="button" onclick="setCursoSubView('fechas', true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Volver a Fechas</span>
+            </button>
+            <button type="button" onclick="saveState(); switchTab('planilla')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
               <i class="fa-solid fa-table-cells"></i>
-              <span>Listo · Ver Planilla Oficial / PDF</span>
+              <span>Guardar y Ver Planilla Oficial / PDF</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -625,7 +701,10 @@
     <section id="view-planilla" class="hidden space-y-4">
       <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <label class="text-xs font-semibold text-slate-600">Instancia a mostrar:</label>
+          <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i> Volver
+          </button>
+          <label class="text-xs font-semibold text-slate-600">Instancia:</label>
           <select id="planilla-period-filter" onchange="renderPlanillaView()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-slate-50">
             <option value="ALL">Completa (Diciembre + Febrero)</option>
             <option value="DIC">Solo Diciembre</option>
@@ -634,7 +713,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-            <i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)
+            <i class="fa-solid fa-file-excel"></i> Descargar en Excel
           </button>
           <button type="button" onclick="printPlanillaSheet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
             <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
@@ -734,7 +813,7 @@
               <i class="fa-solid fa-code mr-1"></i> Ver Código para Google Drive
             </button>
             <button type="button" onclick="exportTeacherExcelXLSX()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white cursor-pointer">
-              Descargar Excel (.xlsx)
+              Descargar en Excel
             </button>
           </div>
         </div>
@@ -794,14 +873,19 @@ function doPost(e) {
     <!-- ==================== VISTA 6: DAR AVISO (COMUNICACIÓN INTERNA) ==================== -->
     <section id="view-aviso" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs max-w-3xl mx-auto space-y-5">
-        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-bell text-base"></i>
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-bell text-base"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Dar Aviso Institucional</h2>
+              <p class="text-xs text-slate-500">Enviá una alerta rápida por correo institucional sobre inasistencias, falta de avances o seguimiento de un estudiante.</p>
+            </div>
           </div>
-          <div>
-            <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Dar Aviso Institucional</h2>
-            <p class="text-xs text-slate-500">Enviá una alerta rápida por correo institucional sobre inasistencias, falta de avances o seguimiento de un estudiante.</p>
-          </div>
+          <button type="button" onclick="goBackOneStep()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0">
+            <i class="fa-solid fa-arrow-left mr-1"></i>Volver
+          </button>
         </div>
 
         <div class="space-y-2">
@@ -1206,6 +1290,63 @@ function doPost(e) {
     let baseUserRole = 'DOCENTE';
     let activeUserRole = 'DOCENTE';
 
+    // ==================== HISTORIAL DE NAVEGACIÓN ("VOLVER") ====================
+    let navHistory = [];
+
+    function pushNavState() {
+      const snap = {
+        tab: currentTab,
+        curso: selectedCurso,
+        espacio: selectedEspacio,
+        subView: cursoSubView,
+        instancia: selectedInstancia,
+        clase: selectedClase,
+        studentId: expandedStudentId
+      };
+      const last = navHistory[navHistory.length - 1];
+      if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+      navHistory.push(snap);
+      if (navHistory.length > 30) navHistory.shift();
+      updateBackButtonUI();
+    }
+
+    function updateBackButtonUI() {
+      const btn = document.getElementById('global-back-btn');
+      if (btn) btn.disabled = navHistory.length === 0;
+    }
+
+    function goBackOneStep() {
+      if (navHistory.length === 0) return;
+      const prev = navHistory.pop();
+      updateBackButtonUI();
+
+      selectedCurso = prev.curso || '';
+      selectedEspacio = prev.espacio || '';
+      selectedInstancia = prev.instancia || 'DIC';
+      selectedClase = prev.clase || 1;
+      expandedStudentId = prev.studentId || null;
+      editingPlanesStudentId = null;
+
+      const btnDic = document.getElementById('btn-inst-DIC');
+      const btnFeb = document.getElementById('btn-inst-FEB');
+      if (btnDic && btnFeb) {
+        btnDic.className = selectedInstancia === 'DIC'
+          ? 'py-1.5 text-xs font-bold rounded-lg bg-white text-brand-700 shadow-xs transition cursor-pointer'
+          : 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnFeb.className = selectedInstancia === 'FEB'
+          ? 'py-1.5 text-xs font-bold rounded-lg bg-white text-brand-700 shadow-xs transition cursor-pointer'
+          : 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+
+      populateFilters();
+      renderClasePills();
+      switchTab(prev.tab || 'carga', false);
+      if ((prev.tab || 'carga') === 'carga' && selectedCurso) {
+        setCursoSubView(prev.subView || 'estudiantes', false, false);
+        renderCargaView();
+      }
+    }
+
     const DEFAULT_COURSE_ROSTERS = {
       '1A': [], '1B': [], '1TT': [],
       '2A': [], '2B': [], '2TT': [],
@@ -1236,9 +1377,7 @@ function doPost(e) {
 
     function loadCourseRosters() {
       const hasEmbedded = Object.values(DEFAULT_COURSE_ROSTERS).some(arr => Array.isArray(arr) && arr.length > 0);
-      if (hasEmbedded) {
-        return stripSampleStudentsFromRosters(DEFAULT_COURSE_ROSTERS);
-      }
+      if (hasEmbedded) return stripSampleStudentsFromRosters(DEFAULT_COURSE_ROSTERS);
       try {
         const saved = JSON.parse(localStorage.getItem(LOCAL_ROSTERS_KEY) || 'null');
         if (saved && typeof saved === 'object' && Object.keys(saved).length > 0) {
@@ -1251,9 +1390,7 @@ function doPost(e) {
     }
 
     function saveCourseRosters() {
-      try {
-        localStorage.setItem(LOCAL_ROSTERS_KEY, JSON.stringify(COURSE_ROSTERS));
-      } catch (e) {}
+      try { localStorage.setItem(LOCAL_ROSTERS_KEY, JSON.stringify(COURSE_ROSTERS)); } catch (e) {}
       if (window.__cloudBridge && window.__cloudBridge.ready) {
         window.__cloudBridge.saveRosters(COURSE_ROSTERS, DOCENTES_EMAILS);
       } else if (getActiveGasUrl()) {
@@ -1261,7 +1398,8 @@ function doPost(e) {
       }
     }
 
-    function setCursoSubView(view, shouldScroll = false) {
+    function setCursoSubView(view, shouldScroll = false, recordHistory = true) {
+      if (recordHistory && cursoSubView !== view) pushNavState();
       cursoSubView = view;
       const estView = document.getElementById('estudiantes-subview');
       const planPanel = document.getElementById('planes-panel');
@@ -1288,46 +1426,19 @@ function doPost(e) {
         const isActive = view === st.key;
         if (isActive) {
           btn.className = 'flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl text-xs font-bold border-2 transition cursor-pointer text-left bg-brand-600 text-white border-brand-600 shadow-md';
-          if (badge) {
-            badge.className = 'w-7 h-7 rounded-xl bg-white text-brand-700 flex items-center justify-center font-extrabold shrink-0';
-            badge.innerHTML = st.num;
-          }
-          if (sub) {
-            sub.className = 'text-[10px] text-brand-100 font-medium truncate';
-            sub.textContent = `En curso · ${st.defaultSub}`;
-          }
-          if (pill) {
-            pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-ceeGold-400 text-brand-900 shrink-0';
-            pill.textContent = 'Paso Actual';
-          }
+          if (badge) { badge.className = 'w-7 h-7 rounded-xl bg-white text-brand-700 flex items-center justify-center font-extrabold shrink-0'; badge.innerHTML = st.num; }
+          if (sub) { sub.className = 'text-[10px] text-brand-100 font-medium truncate'; sub.textContent = `En curso · ${st.defaultSub}`; }
+          if (pill) { pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-ceeGold-400 text-brand-900 shrink-0'; pill.textContent = 'Paso Actual'; }
         } else if (st.done) {
           btn.className = 'flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl text-xs font-bold border-2 transition cursor-pointer text-left bg-emerald-50/90 text-emerald-950 border-emerald-400 hover:bg-emerald-100/70';
-          if (badge) {
-            badge.className = 'w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold shrink-0';
-            badge.innerHTML = '<i class="fa-solid fa-check"></i>';
-          }
-          if (sub) {
-            sub.className = 'text-[10px] text-emerald-700 font-semibold truncate';
-            sub.textContent = `Cargado · ${st.defaultSub}`;
-          }
-          if (pill) {
-            pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-200 text-emerald-900 shrink-0';
-            pill.textContent = 'Completo';
-          }
+          if (badge) { badge.className = 'w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold shrink-0'; badge.innerHTML = '<i class="fa-solid fa-check"></i>'; }
+          if (sub) { sub.className = 'text-[10px] text-emerald-700 font-semibold truncate'; sub.textContent = `Cargado · ${st.defaultSub}`; }
+          if (pill) { pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-200 text-emerald-900 shrink-0'; pill.textContent = 'Completo'; }
         } else {
           btn.className = 'flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl text-xs font-bold border-2 transition cursor-pointer text-left bg-slate-50 text-slate-500 border-slate-200 hover:border-brand-300';
-          if (badge) {
-            badge.className = 'w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center font-extrabold shrink-0';
-            badge.innerHTML = st.num;
-          }
-          if (sub) {
-            sub.className = 'text-[10px] text-slate-400 font-medium truncate';
-            sub.textContent = st.defaultSub;
-          }
-          if (pill) {
-            pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-slate-200/80 text-slate-500 shrink-0';
-            pill.textContent = 'Pendiente';
-          }
+          if (badge) { badge.className = 'w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center font-extrabold shrink-0'; badge.innerHTML = st.num; }
+          if (sub) { sub.className = 'text-[10px] text-slate-400 font-medium truncate'; sub.textContent = st.defaultSub; }
+          if (pill) { pill.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-slate-200/80 text-slate-500 shrink-0'; pill.textContent = 'Pendiente'; }
         }
       });
 
@@ -1353,9 +1464,7 @@ function doPost(e) {
       const list = [];
       if (rec.docente) list.push(rec.docente);
       if (Array.isArray(rec.docentes)) {
-        rec.docentes.forEach(d => {
-          if (d && !list.includes(d)) list.push(d);
-        });
+        rec.docentes.forEach(d => { if (d && !list.includes(d)) list.push(d); });
       }
       return list;
     }
@@ -1371,9 +1480,9 @@ function doPost(e) {
       return 'Preceptoría / Dirección';
     }
 
-    function addCoDocenteToCurrentSpace() {
+    function addCoDocenteToCurrentSpace(customDocName = null) {
       const sel = document.getElementById('add-codocente-select');
-      const newDoc = sel ? sel.value : '';
+      const newDoc = customDocName || (sel ? sel.value : '');
       if (!newDoc) return;
 
       const spaceRecords = appState.records.filter(r => r.curso === selectedCurso && r.espacio === selectedEspacio);
@@ -1391,8 +1500,14 @@ function doPost(e) {
       saveState();
       populateFilters();
       renderCargaView();
+      if (!document.getElementById('edit-course-drawer')?.classList.contains('hidden')) renderEditCourseDrawer();
       if (currentTab === 'planilla') renderPlanillaView();
       showToast(`${newDoc} sumado/a al equipo compartido de ${selectedEspacio} (${selectedCurso})`);
+    }
+
+    function addCoDocenteFromDrawer() {
+      const sel = document.getElementById('drawer-codocente-select');
+      if (sel && sel.value) addCoDocenteToCurrentSpace(sel.value);
     }
 
     function removeCoDocenteFromCurrentSpace(docToRemove) {
@@ -1407,8 +1522,59 @@ function doPost(e) {
       saveState();
       populateFilters();
       renderCargaView();
+      if (!document.getElementById('edit-course-drawer')?.classList.contains('hidden')) renderEditCourseDrawer();
       if (currentTab === 'planilla') renderPlanillaView();
       showToast(`Se quitó a ${docToRemove} del equipo compartido`, 'info');
+    }
+
+    function toggleEditCourseDrawer(forceState = null) {
+      const drawer = document.getElementById('edit-course-drawer');
+      if (!drawer || !selectedCurso || !selectedEspacio) return;
+      const willOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) renderEditCourseDrawer();
+    }
+
+    function renderEditCourseDrawer() {
+      const titleEl = document.getElementById('edit-course-drawer-title');
+      const badgesEl = document.getElementById('drawer-equipo-badges');
+      const coSel = document.getElementById('drawer-codocente-select');
+      const stListEl = document.getElementById('drawer-students-list');
+      if (!titleEl) return;
+
+      titleEl.textContent = `${selectedCurso} · ${selectedEspacio}`;
+      const spaceRecords = getFilteredRecords();
+
+      const teamSet = new Set();
+      spaceRecords.forEach(r => getRecordDocentes(r).forEach(d => teamSet.add(d)));
+      const team = Array.from(teamSet);
+
+      if (badgesEl) {
+        badgesEl.innerHTML = team.map(d => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100/80 text-amber-950 border border-amber-300">
+            <span>${d}</span>
+            ${team.length > 1 ? `<button type="button" onclick="removeCoDocenteFromCurrentSpace('${d.replace(/'/g, "\\'")}')" class="text-amber-700 hover:text-rose-700 cursor-pointer" title="Quitar colega"><i class="fa-solid fa-xmark"></i></button>` : ''}
+          </span>
+        `).join('');
+      }
+
+      if (coSel) {
+        const availableDocs = DOCENTES_DB.filter(d => !team.includes(d));
+        coSel.innerHTML = `<option value="">Elegir colega para sumar...</option>` +
+          availableDocs.map(d => `<option value="${d}">${d}</option>`).join('');
+      }
+
+      if (stListEl) {
+        stListEl.innerHTML = spaceRecords.map(r => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <span class="font-semibold text-slate-800 truncate">${r.estudiante}</span>
+            <button type="button" onclick="confirmRemoveStudent('${r.id}')" title="Quitar estudiante del curso"
+              class="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 cursor-pointer shrink-0">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `).join('') || `<p class="text-xs text-slate-400 italic">No hay estudiantes cargados.</p>`;
+      }
     }
 
     function renderEquipoDocenteBar() {
@@ -1487,9 +1653,7 @@ function doPost(e) {
       (localList || []).map(normalizeRecord).filter(Boolean).forEach(r => map.set(r.id, r));
       (remoteList || []).map(normalizeRecord).filter(Boolean).forEach(rem => {
         const loc = map.get(rem.id);
-        if (!loc || (rem.updatedAt || 0) >= (loc.updatedAt || 0)) {
-          map.set(rem.id, rem);
-        }
+        if (!loc || (rem.updatedAt || 0) >= (loc.updatedAt || 0)) map.set(rem.id, rem);
       });
       return Array.from(map.values());
     }
@@ -1528,16 +1692,12 @@ function doPost(e) {
     let pendingDeleteStudentId = null;
     let gasPushTimer = null;
 
-    window.onCloudBridgeReady = function () {
-      updateCloudSyncBadge('ok');
-      const label = document.getElementById('cloud-sync-label');
-      if (label) label.textContent = 'Tiempo Real OK';
-    };
+    window.onCloudBridgeReady = function () { updateCloudSyncBadge('ok'); };
 
     function forceRealtimeRefresh() {
       if (window.__cloudBridge && window.__cloudBridge.ready) {
         saveState();
-        showToast('Sincronizado en tiempo real con Firebase');
+        showToast('Todos los cambios están guardados en la nube');
       } else if (getActiveGasUrl()) {
         syncWithGoogleSheets('pull', false);
       }
@@ -1547,17 +1707,12 @@ function doPost(e) {
       appState.records = Array.isArray(liveRecords) ? liveRecords.map(normalizeRecord).filter(Boolean) : [];
       persistLocalState();
       updateCloudSyncBadge('ok');
-      const label = document.getElementById('cloud-sync-label');
-      if (label) label.textContent = 'Tiempo Real OK';
       populateFilters();
       renderClasePills();
       if (currentTab === 'carga') renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       if (currentTab === 'estadisticas') renderStatsView();
-      if (currentTab === 'alumno') {
-        renderStudentSelectorList();
-        renderStudentProfile();
-      }
+      if (currentTab === 'alumno') { renderStudentSelectorList(); renderStudentProfile(); }
     };
 
     window.onCloudMetaSnapshot = function (meta) {
@@ -1576,16 +1731,12 @@ function doPost(e) {
         COURSE_ROSTERS = stripSampleStudentsFromRosters(data.rosters);
         try { localStorage.setItem(LOCAL_ROSTERS_KEY, JSON.stringify(COURSE_ROSTERS)); } catch (e) {}
       }
-      if (data && data.docentesEmails) {
-        DOCENTES_EMAILS = { ...PRESET_DOCENTES_EMAILS, ...data.docentesEmails };
-      }
+      if (data && data.docentesEmails) DOCENTES_EMAILS = { ...PRESET_DOCENTES_EMAILS, ...data.docentesEmails };
       if (currentTab === 'sync') renderRosterBadges();
     };
 
     function persistLocalState() {
-      try {
-        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(appState));
-      } catch (e) {}
+      try { localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(appState)); } catch (e) {}
     }
 
     function saveState(changedRecord = null, syncRemote = true) {
@@ -1613,18 +1764,12 @@ function doPost(e) {
       } else if (getActiveGasUrl()) {
         updateCloudSyncBadge('saving');
         clearTimeout(gasPushTimer);
-        gasPushTimer = setTimeout(() => {
-          syncWithGoogleSheets('push', true);
-        }, 500);
+        gasPushTimer = setTimeout(() => { syncWithGoogleSheets('push', true); }, 500);
       }
     }
 
     function getActiveGasUrl() {
-      try {
-        return localStorage.getItem(GAS_URL_KEY) || DEFAULT_INSTITUTIONAL_GAS_URL;
-      } catch (e) {
-        return DEFAULT_INSTITUTIONAL_GAS_URL;
-      }
+      try { return localStorage.getItem(GAS_URL_KEY) || DEFAULT_INSTITUTIONAL_GAS_URL; } catch (e) { return DEFAULT_INSTITUTIONAL_GAS_URL; }
     }
 
     function updateCloudSyncBadge(status) {
@@ -1635,14 +1780,17 @@ function doPost(e) {
       if (!icon || !label) return;
       if (status === 'saving') {
         icon.className = 'fa-solid fa-arrows-rotate fa-spin text-ceeGold-400';
+        label.className = 'text-[11px] sm:text-xs font-bold text-ceeGold-400';
         label.textContent = 'Guardando...';
       } else if (status === 'error') {
         icon.className = 'fa-solid fa-cloud-exclamation text-amber-300';
-        label.textContent = 'Local + Nube';
-        if (statusText) statusText.innerHTML = '<span class="text-amber-700 font-semibold">Revisá las reglas de Firestore o Auth Anónimo si no sincroniza.</span>';
+        label.className = 'text-[11px] sm:text-xs font-bold text-amber-300';
+        label.textContent = 'Sin conexión';
+        if (statusText) statusText.innerHTML = '<span class="text-amber-700 font-semibold">Guardado localmente. Se subirá al recuperar conexión.</span>';
       } else {
         icon.className = 'fa-solid fa-cloud-check text-emerald-400';
-        label.textContent = 'Tiempo Real OK';
+        label.className = 'text-[11px] sm:text-xs font-bold text-emerald-300';
+        label.textContent = 'Guardado';
         if (statusText) statusText.innerHTML = '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Sincronización en tiempo real activa.</span>';
       }
     }
@@ -1656,31 +1804,20 @@ function doPost(e) {
       const totalRecs = appState.records.length;
       const totalCourses = new Set(appState.records.map(r => `${r.curso}__${r.espacio}`)).size;
       const summary = document.getElementById('backup-stats-summary');
-      if (summary) {
-        summary.textContent = `Actualmente guardados: ${totalCourses} curso(s)/espacio(s) y ${totalRecs} registro(s) de estudiantes.`;
-      }
+      if (summary) summary.textContent = `Actualmente guardados: ${totalCourses} curso(s)/espacio(s) y ${totalRecs} registro(s) de estudiantes.`;
       document.getElementById('backup-modal').classList.remove('hidden');
     }
 
-    function closeBackupModal() {
-      document.getElementById('backup-modal').classList.add('hidden');
-    }
+    function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
     function downloadFullBackupJSON() {
       if (!canManageRosters()) return;
-      const backupObj = {
-        app: 'PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27 - CEE',
-        exportedAt: new Date().toISOString(),
-        appState,
-        rosters: COURSE_ROSTERS,
-        docentesEmails: DOCENTES_EMAILS
-      };
+      const backupObj = { app: 'PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27 - CEE', exportedAt: new Date().toISOString(), appState, rosters: COURSE_ROSTERS, docentesEmails: DOCENTES_EMAILS };
       const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const dateTag = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `Respaldo_PAA_CEE_${dateTag}.json`;
+      a.download = `Respaldo_PAA_CEE_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Copia de respaldo descargada correctamente');
@@ -1698,33 +1835,17 @@ function doPost(e) {
             showToast('El archivo seleccionado no es un respaldo válido del sistema', 'error');
             return;
           }
-          appState = {
-            records: (parsed.appState.records || []).map(normalizeRecord).filter(Boolean),
-            planes: parsed.appState.planes || {},
-            fechasClases: parsed.appState.fechasClases || {}
-          };
-          if (parsed.rosters && Object.keys(parsed.rosters).length > 0) {
-            COURSE_ROSTERS = parsed.rosters;
-            saveCourseRosters();
-          }
-          saveState();
-          populateFilters();
-          renderClasePills();
-          renderCargaView();
-          renderRosterBadges();
-          closeBackupModal();
+          appState = { records: (parsed.appState.records || []).map(normalizeRecord).filter(Boolean), planes: parsed.appState.planes || {}, fechasClases: parsed.appState.fechasClases || {} };
+          if (parsed.rosters && Object.keys(parsed.rosters).length > 0) { COURSE_ROSTERS = parsed.rosters; saveCourseRosters(); }
+          saveState(); populateFilters(); renderClasePills(); renderCargaView(); renderRosterBadges(); closeBackupModal();
           showToast(`Respaldo restaurado: ${appState.records.length} registros recuperados`);
-        } catch (err) {
-          showToast('Error al leer el archivo de respaldo', 'error');
-        }
+        } catch (err) { showToast('Error al leer el archivo de respaldo', 'error'); }
       };
       reader.readAsText(file);
       event.target.value = '';
     }
 
-    function getSpaceKey(curso = selectedCurso, espacio = selectedEspacio) {
-      return `${curso || 'GENERAL'}__${espacio || 'MATEMÁTICA'}`;
-    }
+    function getSpaceKey(curso = selectedCurso, espacio = selectedEspacio) { return `${curso || 'GENERAL'}__${espacio || 'MATEMÁTICA'}`; }
 
     function getClaseFecha(inst = selectedInstancia, clase = selectedClase, curso = selectedCurso, espacio = selectedEspacio) {
       const key = `${getSpaceKey(curso, espacio)}__${inst}_${clase}`;
@@ -1735,20 +1856,18 @@ function doPost(e) {
       const key = `${getSpaceKey()}__${selectedInstancia}_${selectedClase}`;
       if (!appState.fechasClases) appState.fechasClases = {};
       appState.fechasClases[key] = val;
-      saveState();
-      renderClasePills();
-      renderCargaView();
+      saveState(); renderClasePills(); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
     function formatShortDate(isoDate) {
       if (!isoDate) return '';
       const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      return `${parts[2]}/${parts[1]}`;
+      return parts.length !== 3 ? isoDate : `${parts[2]}/${parts[1]}`;
     }
 
     function toggleExpandStudent(id) {
+      pushNavState();
       if (expandedStudentId === id) {
         expandedStudentId = null;
         editingPlanesStudentId = null;
@@ -1805,21 +1924,16 @@ function doPost(e) {
       const key = `${getSpaceKey(selectedCurso, selectedEspacio)}__${inst}_${claseNum}`;
       if (!appState.fechasClases) appState.fechasClases = {};
       appState.fechasClases[key] = val;
-      saveState();
-      renderClasePills();
-      renderCargaView();
-      if (cursoSubView === 'fechas') setCursoSubView('fechas');
+      saveState(); renderClasePills(); renderCargaView();
+      if (cursoSubView === 'fechas') setCursoSubView('fechas', false, false);
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
-    function togglePlanesPanel() {
-      setCursoSubView(cursoSubView === 'planes' ? 'estudiantes' : 'planes');
-    }
+    function togglePlanesPanel() { setCursoSubView(cursoSubView === 'planes' ? 'estudiantes' : 'planes'); }
 
-    function switchTab(tab) {
-      if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) {
-        tab = 'carga';
-      }
+    function switchTab(tab, recordHistory = true) {
+      if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) tab = 'carga';
+      if (recordHistory && currentTab !== tab) pushNavState();
       currentTab = tab;
       ['carga', 'planilla', 'estadisticas', 'aviso', 'alumno', 'sync'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
@@ -1842,10 +1956,7 @@ function doPost(e) {
       if (tab === 'planilla') renderPlanillaView();
       if (tab === 'estadisticas') renderStatsView();
       if (tab === 'aviso') initAvisoView();
-      if (tab === 'alumno') {
-        renderStudentSelectorList();
-        renderStudentProfile();
-      }
+      if (tab === 'alumno') { renderStudentSelectorList(); renderStudentProfile(); }
       if (tab === 'sync') renderRosterBadges();
     }
 
@@ -1862,40 +1973,23 @@ function doPost(e) {
       if (loggedTeacher && !canViewAllSchool()) {
         selectedDocente = loggedTeacher;
         const lockedOpt = `<option value="${loggedTeacher}" selected>${loggedTeacher} (Sesión activa)</option>`;
-        if (globalDocSel) {
-          globalDocSel.innerHTML = lockedOpt;
-          globalDocSel.disabled = true;
-        }
-        if (filterDocSel) {
-          filterDocSel.innerHTML = lockedOpt;
-          filterDocSel.disabled = true;
-        }
+        if (globalDocSel) { globalDocSel.innerHTML = lockedOpt; globalDocSel.disabled = true; }
+        if (filterDocSel) { filterDocSel.innerHTML = lockedOpt; filterDocSel.disabled = true; }
       } else {
         if (globalDocSel) globalDocSel.disabled = false;
         if (filterDocSel) filterDocSel.disabled = false;
-
         const docOptions = `<option value="ALL">Todos los docentes (${getRoleLabel(activeUserRole)})</option>` +
           docentes.map(d => {
             const em = DOCENTES_EMAILS[d] ? ` (${DOCENTES_EMAILS[d]})` : '';
             return `<option value="${d}" ${d === selectedDocente ? 'selected' : ''}>${d}${em}</option>`;
           }).join('');
-
-        if (globalDocSel) {
-          globalDocSel.innerHTML = `<option value="ALL">Todos los docentes</option>` +
-            docentes.map(d => `<option value="${d}" ${d === selectedDocente ? 'selected' : ''}>${d}</option>`).join('');
-        }
-        if (filterDocSel) {
-          filterDocSel.innerHTML = docOptions;
-        }
+        if (globalDocSel) globalDocSel.innerHTML = `<option value="ALL">Todos los docentes</option>` + docentes.map(d => `<option value="${d}" ${d === selectedDocente ? 'selected' : ''}>${d}</option>`).join('');
+        if (filterDocSel) filterDocSel.innerHTML = docOptions;
       }
 
       let visibleRecords = appState.records;
-      if (allowedCourses) {
-        visibleRecords = visibleRecords.filter(r => allowedCourses.includes(r.curso));
-      }
-      const teacherRecords = selectedDocente !== 'ALL'
-        ? visibleRecords.filter(r => isDocenteAssignedToRecord(r, selectedDocente))
-        : visibleRecords;
+      if (allowedCourses) visibleRecords = visibleRecords.filter(r => allowedCourses.includes(r.curso));
+      const teacherRecords = selectedDocente !== 'ALL' ? visibleRecords.filter(r => isDocenteAssignedToRecord(r, selectedDocente)) : visibleRecords;
 
       const rosterCursos = allowedCourses ? allowedCourses : Object.keys(COURSE_ROSTERS);
       const teacherCursos = [...new Set(teacherRecords.map(r => r.curso).filter(Boolean))];
@@ -1903,10 +1997,7 @@ function doPost(e) {
       const oficialCursos = allowedCourses ? allowedCourses : Object.keys(MATERIAS_POR_CURSO);
       const allCursos = [...new Set([...teacherCursos, ...rosterCursos, ...recordCursos, ...oficialCursos])];
 
-      if (selectedCurso && !allCursos.includes(selectedCurso)) {
-        selectedCurso = '';
-        selectedEspacio = '';
-      }
+      if (selectedCurso && !allCursos.includes(selectedCurso)) { selectedCurso = ''; selectedEspacio = ''; }
 
       if (filterCursoSel) {
         filterCursoSel.innerHTML = `<option value="" ${!selectedCurso ? 'selected' : ''}>Seleccionar curso...</option>` +
@@ -1917,26 +2008,23 @@ function doPost(e) {
       const teacherEspacios = [...new Set(teacherRecords.filter(r => !selectedCurso || r.curso === selectedCurso).map(r => r.espacio).filter(Boolean))];
       const recordEspacios = visibleRecords.filter(r => !selectedCurso || r.curso === selectedCurso).map(r => r.espacio).filter(Boolean);
       const allEspacios = [...new Set([...teacherEspacios, ...cursoEspacios, ...recordEspacios])];
-      if (selectedCurso && (!selectedEspacio || !allEspacios.includes(selectedEspacio)) && allEspacios.length > 0) {
-        selectedEspacio = allEspacios[0];
-      }
+      if (selectedCurso && (!selectedEspacio || !allEspacios.includes(selectedEspacio)) && allEspacios.length > 0) selectedEspacio = allEspacios[0];
 
       if (filterEspacioSel) {
         filterEspacioSel.innerHTML = allEspacios.map(e => `<option value="${e}" ${e === selectedEspacio ? 'selected' : ''}>${e}${teacherEspacios.includes(e) && selectedDocente !== 'ALL' ? ' ★' : ''}</option>`).join('');
       }
 
       const workspace = document.getElementById('active-course-workspace');
-      if (workspace) {
-        workspace.classList.toggle('hidden', !selectedCurso);
-      }
+      if (workspace) workspace.classList.toggle('hidden', !selectedCurso);
 
+      const editCourseBtn = document.getElementById('btn-edit-current-course');
       const delCourseBtn = document.getElementById('btn-delete-current-course');
       const delBanner = document.getElementById('confirm-delete-course-banner');
       if (delBanner) delBanner.classList.add('hidden');
-      if (delCourseBtn) {
-        const hasRecordsInCurrent = selectedCurso && selectedEspacio && getFilteredRecords().length > 0;
-        delCourseBtn.classList.toggle('hidden', !hasRecordsInCurrent);
-      }
+      const hasRecordsInCurrent = Boolean(selectedCurso && selectedEspacio && getFilteredRecords().length > 0);
+      if (editCourseBtn) editCourseBtn.classList.toggle('hidden', !hasRecordsInCurrent);
+      if (delCourseBtn) delCourseBtn.classList.toggle('hidden', !hasRecordsInCurrent);
+      if (!hasRecordsInCurrent) document.getElementById('edit-course-drawer')?.classList.add('hidden');
 
       renderMisComisiones();
       renderEquipoDocenteBar();
@@ -1944,18 +2032,14 @@ function doPost(e) {
 
     function requestDeleteCurrentCourse() {
       if (!selectedCurso || !selectedEspacio) return;
+      document.getElementById('edit-course-drawer')?.classList.add('hidden');
       const banner = document.getElementById('confirm-delete-course-banner');
       const text = document.getElementById('confirm-delete-course-text');
-      if (text) {
-        text.textContent = `¿Seguro que querés eliminar ${selectedCurso} · ${selectedEspacio} y quitar los alumnos cargados en este espacio?`;
-      }
+      if (text) text.textContent = `¿Seguro que querés eliminar ${selectedCurso} · ${selectedEspacio} y quitar los alumnos cargados en este espacio?`;
       if (banner) banner.classList.remove('hidden');
     }
 
-    function cancelDeleteCurrentCourse() {
-      const banner = document.getElementById('confirm-delete-course-banner');
-      if (banner) banner.classList.add('hidden');
-    }
+    function cancelDeleteCurrentCourse() { document.getElementById('confirm-delete-course-banner')?.classList.add('hidden'); }
 
     function confirmDeleteCurrentCourse() {
       if (!selectedCurso || !selectedEspacio) return;
@@ -1969,11 +2053,8 @@ function doPost(e) {
           if (r.curso === targetCurso && r.espacio === targetEspacio && isDocenteAssignedToRecord(r, loggedTeacher)) {
             const otherDocs = getRecordDocentes(r).filter(d => d !== loggedTeacher);
             if (otherDocs.length > 0) {
-              r.docente = otherDocs[0];
-              r.docentes = otherDocs;
-              r.updatedAt = Date.now();
-              remaining.push(r);
-              stillHasActiveSpace = true;
+              r.docente = otherDocs[0]; r.docentes = otherDocs; r.updatedAt = Date.now();
+              remaining.push(r); stillHasActiveSpace = true;
               if (window.__cloudBridge && window.__cloudBridge.ready) window.__cloudBridge.saveRecord(r);
             } else {
               deletedRecordIds.add(r.id);
@@ -1985,29 +2066,20 @@ function doPost(e) {
           }
         });
         appState.records = remaining;
-        if (!stillHasActiveSpace && appState.planes) {
-          delete appState.planes[getSpaceKey(targetCurso, targetEspacio)];
-        }
+        if (!stillHasActiveSpace && appState.planes) delete appState.planes[getSpaceKey(targetCurso, targetEspacio)];
       } else {
         appState.records.forEach(r => {
           if (r.curso === targetCurso && r.espacio === targetEspacio) {
             deletedRecordIds.add(r.id);
-            if (window.__cloudBridge && window.__cloudBridge.ready) {
-              window.__cloudBridge.deleteRecord(r.id);
-            }
+            if (window.__cloudBridge && window.__cloudBridge.ready) window.__cloudBridge.deleteRecord(r.id);
           }
         });
         appState.records = appState.records.filter(r => !(r.curso === targetCurso && r.espacio === targetEspacio));
-        if (appState.planes) {
-          delete appState.planes[getSpaceKey(targetCurso, targetEspacio)];
-        }
+        if (appState.planes) delete appState.planes[getSpaceKey(targetCurso, targetEspacio)];
       }
 
-      selectedCurso = '';
-      selectedEspacio = '';
-      saveState();
-      populateFilters();
-      renderCargaView();
+      selectedCurso = ''; selectedEspacio = '';
+      saveState(); populateFilters(); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado`, 'info');
     }
@@ -2016,11 +2088,8 @@ function doPost(e) {
       if (baseUserRole !== 'DIRECCION') return;
       activeUserRole = targetMode === 'DOCENTE' ? 'DOCENTE' : 'DIRECCION';
       selectedDocente = activeUserRole === 'DOCENTE' && loggedTeacher ? loggedTeacher : 'ALL';
-      selectedCurso = '';
-      selectedEspacio = '';
-      applyRolePermissionsUI();
-      populateFilters();
-      renderCargaView();
+      selectedCurso = ''; selectedEspacio = ''; navHistory = []; updateBackButtonUI();
+      applyRolePermissionsUI(); populateFilters(); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       if (currentTab === 'estadisticas') renderStatsView();
       showToast(activeUserRole === 'DOCENTE' ? `Vista personal: ${loggedTeacher}` : 'Vista general: Modo Dirección');
@@ -2043,28 +2112,21 @@ function doPost(e) {
       const readonlyBanner = document.getElementById('sync-readonly-banner');
       const backupBtn = document.getElementById('header-backup-btn');
 
-      if (rolePill) {
-        rolePill.textContent = getRoleLabel(activeUserRole);
-        rolePill.classList.remove('hidden');
-      }
-
+      if (rolePill) { rolePill.textContent = getRoleLabel(activeUserRole); rolePill.classList.remove('hidden'); }
       if (dualSwitch) {
         dualSwitch.classList.toggle('hidden', baseUserRole !== 'DIRECCION');
         if (btnDir && btnDoc) {
           btnDir.className = activeUserRole === 'DIRECCION'
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer';
+            ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer'
+            : 'px-2 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer';
           btnDoc.className = activeUserRole === 'DOCENTE'
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer';
+            ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-ceeGold-400 text-brand-900 shadow-xs transition cursor-pointer'
+            : 'px-2 py-1 rounded-lg text-[11px] font-bold text-brand-200 hover:text-white transition cursor-pointer';
         }
       }
 
       const showMacro = canViewAllSchool();
-      if (teacherFilterBox) {
-        teacherFilterBox.classList.toggle('hidden', !showMacro);
-        teacherFilterBox.classList.toggle('md:flex', showMacro);
-      }
+      if (teacherFilterBox) { teacherFilterBox.classList.toggle('hidden', !showMacro); teacherFilterBox.classList.toggle('md:flex', showMacro); }
       if (tabAlumno) tabAlumno.classList.toggle('hidden', !showMacro);
       if (tabSync) tabSync.classList.toggle('hidden', !showMacro);
       if (mobAlumno) mobAlumno.classList.toggle('hidden', !showMacro);
@@ -2084,17 +2146,16 @@ function doPost(e) {
     }
 
     function onGlobalDocenteChange() {
-      const val = document.getElementById('global-teacher-select')?.value || 'ALL';
-      selectedDocente = val;
-      selectedCurso = '';
-      selectedEspacio = '';
-      populateFilters();
-      renderCargaView();
+      pushNavState();
+      selectedDocente = document.getElementById('global-teacher-select')?.value || 'ALL';
+      selectedCurso = ''; selectedEspacio = '';
+      populateFilters(); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       if (currentTab === 'estadisticas') renderStatsView();
     }
 
     function onFilterChange(type) {
+      pushNavState();
       if (type === 'docente') {
         selectedDocente = document.getElementById('filter-docente')?.value || 'ALL';
         const gSel = document.getElementById('global-teacher-select');
@@ -2105,27 +2166,20 @@ function doPost(e) {
         const materias = selectedCurso ? getMateriasForCurso(selectedCurso) : [];
         selectedEspacio = materias[0] || '';
       }
-      if (type === 'espacio') {
-        selectedEspacio = document.getElementById('filter-espacio')?.value || '';
-      }
-      expandedStudentId = null;
-      editingPlanesStudentId = null;
-      populateFilters();
-      renderClasePills();
-      renderCargaView();
+      if (type === 'espacio') selectedEspacio = document.getElementById('filter-espacio')?.value || '';
+      expandedStudentId = null; editingPlanesStudentId = null;
+      populateFilters(); renderClasePills(); renderCargaView();
       if (cursoSubView === 'planes') renderPlanesEditor();
       if (cursoSubView === 'fechas') renderFechasStepEditor();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
     function selectComisionPill(curso, espacio) {
-      selectedCurso = curso;
-      selectedEspacio = espacio;
-      expandedStudentId = null;
-      editingPlanesStudentId = null;
-      populateFilters();
-      renderClasePills();
-      setCursoSubView('estudiantes');
+      pushNavState();
+      selectedCurso = curso; selectedEspacio = espacio;
+      expandedStudentId = null; editingPlanesStudentId = null;
+      populateFilters(); renderClasePills();
+      setCursoSubView('estudiantes', false, false);
       renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
@@ -2133,17 +2187,12 @@ function doPost(e) {
     function renderMisComisiones() {
       const titleEl = document.getElementById('mis-comisiones-title');
       const pillsEl = document.getElementById('mis-comisiones-pills');
-      const headerAddBtn = document.getElementById('header-add-course-btn');
       if (!pillsEl) return;
 
       const allowedCourses = getAllowedCoursesForCurrentUser();
       let scopeRecords = appState.records;
-      if (allowedCourses) {
-        scopeRecords = scopeRecords.filter(r => allowedCourses.includes(r.curso));
-      }
-      if (selectedDocente && selectedDocente !== 'ALL') {
-        scopeRecords = scopeRecords.filter(r => isDocenteAssignedToRecord(r, selectedDocente));
-      }
+      if (allowedCourses) scopeRecords = scopeRecords.filter(r => allowedCourses.includes(r.curso));
+      if (selectedDocente && selectedDocente !== 'ALL') scopeRecords = scopeRecords.filter(r => isDocenteAssignedToRecord(r, selectedDocente));
 
       if (titleEl) {
         titleEl.textContent = selectedDocente && selectedDocente !== 'ALL'
@@ -2156,19 +2205,13 @@ function doPost(e) {
         const cursoSafe = String(r.curso || '').trim();
         const espacioSafe = String(r.espacio || r.materia || 'ESPACIO').trim();
         const key = `${cursoSafe}__${espacioSafe}`;
-        if (!map.has(key)) {
-          map.set(key, { curso: cursoSafe, espacio: espacioSafe, count: 0, docentes: new Set() });
-        }
+        if (!map.has(key)) map.set(key, { curso: cursoSafe, espacio: espacioSafe, count: 0, docentes: new Set() });
         const entry = map.get(key);
         entry.count++;
         getRecordDocentes(r).forEach(d => entry.docentes.add(String(d || '').split(',')[0]));
       });
 
       const list = Array.from(map.values()).sort((a, b) => a.curso.localeCompare(b.curso, 'es') || a.espacio.localeCompare(b.espacio, 'es'));
-
-      if (headerAddBtn) {
-        headerAddBtn.classList.toggle('hidden', list.length === 0);
-      }
 
       if (list.length === 0) {
         pillsEl.innerHTML = `
@@ -2188,9 +2231,7 @@ function doPost(e) {
         return `
           <button type="button" onclick="selectComisionPill('${safeCursoAttr}', '${safeEspacioAttr}')"
             class="shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition cursor-pointer ${
-              isActive
-                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                : 'bg-slate-50 hover:bg-brand-50 text-slate-800 border-slate-200 hover:border-brand-300'
+              isActive ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-slate-50 hover:bg-brand-50 text-slate-800 border-slate-200 hover:border-brand-300'
             }">
             <span class="w-8 h-8 rounded-xl flex items-center justify-center font-display font-extrabold text-xs ${
               isActive ? 'bg-white/20 text-white' : 'bg-brand-100 text-brand-800'
@@ -2207,6 +2248,7 @@ function doPost(e) {
     }
 
     function setInstancia(inst) {
+      pushNavState();
       selectedInstancia = inst;
       const btnDic = document.getElementById('btn-inst-DIC');
       const btnFeb = document.getElementById('btn-inst-FEB');
@@ -2218,14 +2260,13 @@ function doPost(e) {
           ? 'py-1.5 text-xs font-bold rounded-lg bg-white text-brand-700 shadow-xs transition cursor-pointer'
           : 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
       }
-      renderClasePills();
-      renderCargaView();
+      renderClasePills(); renderCargaView();
     }
 
     function selectClase(num) {
+      pushNavState();
       selectedClase = num;
-      renderClasePills();
-      renderCargaView();
+      renderClasePills(); renderCargaView();
     }
 
     function renderClasePills() {
@@ -2241,9 +2282,7 @@ function doPost(e) {
         return `
           <button type="button" onclick="selectClase(${num})"
             class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              isActive
-                ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+              isActive ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
             }">
             Clase ${num}${shortF}
           </button>
@@ -2254,16 +2293,14 @@ function doPost(e) {
       if (fechaInput) fechaInput.value = getClaseFecha(selectedInstancia, selectedClase);
     }
 
-    // ==================== PLANES Y CONTENIDOS (PASO 1) ====================
+    // ==================== PLANES Y CONTENIDOS ====================
     function getSpacePlanes(curso = selectedCurso, espacio = selectedEspacio) {
       const key = getSpaceKey(curso, espacio);
       if (!appState.planes) appState.planes = {};
       if (!appState.planes[key]) {
         appState.planes[key] = {
-          1: { titulo: 'Plan 1', items: [] },
-          2: { titulo: 'Plan 2', items: [] },
-          3: { titulo: 'Plan 3', items: [] },
-          4: { titulo: 'Plan 4', items: [] }
+          1: { titulo: 'Plan 1', items: [] }, 2: { titulo: 'Plan 2', items: [] },
+          3: { titulo: 'Plan 3', items: [] }, 4: { titulo: 'Plan 4', items: [] }
         };
       }
       return appState.planes[key];
@@ -2283,22 +2320,16 @@ function doPost(e) {
         const currentKey = getSpaceKey();
         const activeOwner = loggedTeacher || (selectedDocente !== 'ALL' ? selectedDocente : null);
         const activeTeacherSpaceKeys = new Set(
-          appState.records
-            .filter(r => !activeOwner || isDocenteAssignedToRecord(r, activeOwner))
-            .map(r => getSpaceKey(r.curso, r.espacio))
+          appState.records.filter(r => !activeOwner || isDocenteAssignedToRecord(r, activeOwner)).map(r => getSpaceKey(r.curso, r.espacio))
         );
         const otherKeys = Object.keys(appState.planes).filter(k => {
-          if (k === currentKey) return false;
-          if (!activeTeacherSpaceKeys.has(k)) return false;
+          if (k === currentKey || !activeTeacherSpaceKeys.has(k)) return false;
           const pObj = appState.planes[k];
           return [1, 2, 3, 4].some(n => pObj[n] && Array.isArray(pObj[n].items) && pObj[n].items.length > 0);
         });
         if (otherKeys.length > 0) {
           copyBar.classList.remove('hidden');
-          copySelect.innerHTML = otherKeys.map(k => {
-            const [c, e] = k.split('__');
-            return `<option value="${k}">Copiar de ${c} · ${e}</option>`;
-          }).join('');
+          copySelect.innerHTML = otherKeys.map(k => { const [c, e] = k.split('__'); return `<option value="${k}">Copiar de ${c} · ${e}</option>`; }).join('');
         } else {
           copyBar.classList.add('hidden');
         }
@@ -2346,18 +2377,14 @@ function doPost(e) {
       if (!planes[planNum]) planes[planNum] = { titulo: `Plan ${planNum}`, items: [] };
       planes[planNum].items.push(val);
       inp.value = '';
-      saveState();
-      renderPlanesEditor();
-      setCursoSubView('planes');
+      saveState(); renderPlanesEditor(); setCursoSubView('planes', false, false);
     }
 
     function removePlanItem(planNum, idx) {
       const planes = getSpacePlanes();
       if (planes[planNum] && Array.isArray(planes[planNum].items)) {
         planes[planNum].items.splice(idx, 1);
-        saveState();
-        renderPlanesEditor();
-        setCursoSubView('planes');
+        saveState(); renderPlanesEditor(); setCursoSubView('planes', false, false);
       }
     }
 
@@ -2365,19 +2392,13 @@ function doPost(e) {
       const sel = document.getElementById('copy-planes-source-select');
       const sourceKey = sel ? sel.value : '';
       if (!sourceKey || !appState.planes || !appState.planes[sourceKey]) return;
-      const targetKey = getSpaceKey();
-      appState.planes[targetKey] = JSON.parse(JSON.stringify(appState.planes[sourceKey]));
-      saveState();
-      renderPlanesEditor();
-      setCursoSubView('planes');
+      appState.planes[getSpaceKey()] = JSON.parse(JSON.stringify(appState.planes[sourceKey]));
+      saveState(); renderPlanesEditor(); setCursoSubView('planes', false, false);
       showToast('Planes e ítems duplicados correctamente en este curso');
     }
 
-    // ==================== SELECCIÓN DE PLANES ADEUDADOS POR ESTUDIANTE ====================
     function getRecordPlanesPendientes(rec) {
-      if (!rec.planesPendientes) {
-        rec.planesPendientes = { 1: [], 2: [], 3: [], 4: [] };
-      }
+      if (!rec.planesPendientes) rec.planesPendientes = { 1: [], 2: [], 3: [], 4: [] };
       return rec.planesPendientes;
     }
 
@@ -2387,11 +2408,8 @@ function doPost(e) {
         const parts = [];
         [1, 2, 3, 4].forEach(p => {
           const arr = pp[p] || [];
-          if (arr.includes('COMPLETO')) {
-            parts.push(`P${p}: Completo`);
-          } else if (arr.length > 0) {
-            parts.push(`P${p}: ${arr.join(', ')}`);
-          }
+          if (arr.includes('COMPLETO')) parts.push(`P${p}: Completo`);
+          else if (arr.length > 0) parts.push(`P${p}: ${arr.join(', ')}`);
         });
         if (parts.length > 0) return parts.join(' · ');
       }
@@ -2402,12 +2420,10 @@ function doPost(e) {
       const rec = appState.records.find(r => r.id === recId);
       if (!rec) return;
       const pp = getRecordPlanesPendientes(rec);
-      const current = pp[planNum] || [];
-      pp[planNum] = current.includes('COMPLETO') ? [] : ['COMPLETO'];
+      pp[planNum] = (pp[planNum] || []).includes('COMPLETO') ? [] : ['COMPLETO'];
       rec.contenidos = buildContenidosLabel(rec);
       updateAutomaticCalifFinal(rec);
-      saveState(rec);
-      renderCargaView();
+      saveState(rec); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2417,17 +2433,12 @@ function doPost(e) {
       const pp = getRecordPlanesPendientes(rec);
       let current = (pp[planNum] || []).filter(x => x !== 'COMPLETO');
       const token = String(itemIndex);
-      if (current.includes(token)) {
-        current = current.filter(x => x !== token);
-      } else {
-        current.push(token);
-        current.sort((a, b) => Number(a) - Number(b));
-      }
+      if (current.includes(token)) current = current.filter(x => x !== token);
+      else { current.push(token); current.sort((a, b) => Number(a) - Number(b)); }
       pp[planNum] = current;
       rec.contenidos = buildContenidosLabel(rec);
       updateAutomaticCalifFinal(rec);
-      saveState(rec);
-      renderCargaView();
+      saveState(rec); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2437,7 +2448,7 @@ function doPost(e) {
       showToast('Planes y contenidos adeudados guardados');
     }
 
-    // ==================== RENDERIZACIÓN DE ESTUDIANTES Y RECORRIDO ====================
+    // ==================== RENDERIZACIÓN DE ESTUDIANTES ====================
     function getFilteredRecords() {
       const allowedCourses = getAllowedCoursesForCurrentUser();
       return appState.records.filter(r => {
@@ -2487,6 +2498,11 @@ function doPost(e) {
         const fechaActual = getClaseFecha(selectedInstancia, selectedClase);
         const fechaBadge = fechaActual ? ` (${formatShortDate(fechaActual)})` : '';
 
+        const prevStudent = idx > 0 ? filtered[idx - 1] : null;
+        const nextStudent = idx < filtered.length - 1 ? filtered[idx + 1] : null;
+        const prevSurname = prevStudent ? String(prevStudent.estudiante || '').split(',')[0].trim() : '';
+        const nextSurname = nextStudent ? String(nextStudent.estudiante || '').split(',')[0].trim() : '';
+
         let statusBadge = '';
         if (rec.califFinal) {
           const isFinalizado = rec.califFinal.startsWith('Finalizado');
@@ -2526,9 +2542,7 @@ function doPost(e) {
             refItems.forEach((txt, i) => selectableWorkOptions.push(`Plan ${p} - Ítem ${i + 1}: ${txt}`));
           });
         }
-        if (enc.planTrabajado && !selectableWorkOptions.includes(enc.planTrabajado)) {
-          selectableWorkOptions.unshift(enc.planTrabajado);
-        }
+        if (enc.planTrabajado && !selectableWorkOptions.includes(enc.planTrabajado)) selectableWorkOptions.unshift(enc.planTrabajado);
 
         const historyChips = ['DIC', 'FEB'].flatMap(inst =>
           [1, 2, 3, 4, 5, 6].map(c => {
@@ -2669,9 +2683,7 @@ function doPost(e) {
                       ${['Con avances', 'Logrado', 'Sin avances'].map(av => `
                         <button type="button" onclick="updateEncuentroField('${rec.id}', 'avance', '${av}')"
                           class="py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                            enc.avance === av
-                              ? 'bg-brand-600 text-white border-brand-600'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            enc.avance === av ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                           }">
                           ${av}
                         </button>
@@ -2767,11 +2779,27 @@ function doPost(e) {
                   `}
                 </div>
 
-                <div class="pt-2">
+                <!-- Navegación entre Estudiantes: Anterior / Guardar y cerrar / Siguiente estudiante: APELLIDO -->
+                <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    ${prevStudent ? `
+                      <button type="button" onclick="goToAdjacentStudent('${rec.id}', -1)"
+                        class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Anterior: ${prevSurname}</span>
+                      </button>
+                    ` : ''}
+                    <button type="button" onclick="saveAndCloseStudentCard('${rec.id}')"
+                      class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+                      <i class="fa-solid fa-check"></i>
+                      <span>Guardar y cerrar</span>
+                    </button>
+                  </div>
+
                   <button type="button" onclick="finishStudentAndAdvance('${rec.id}')"
-                    class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+                    class="flex-1 sm:flex-initial py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer flex items-center justify-center gap-2">
                     <i class="fa-solid fa-circle-check"></i>
-                    <span>${idx < filtered.length - 1 ? 'Listo · Siguiente alumno' : 'Listo · Finalizar carga de alumnos'}</span>
+                    <span>${nextStudent ? `Siguiente estudiante: ${nextSurname}` : 'Guardar y finalizar lista'}</span>
                     <i class="fa-solid fa-arrow-right"></i>
                   </button>
                 </div>
@@ -2785,14 +2813,11 @@ function doPost(e) {
     function confirmRemoveStudent(recId) {
       deletedRecordIds.add(recId);
       appState.records = appState.records.filter(r => r.id !== recId);
-      if (window.__cloudBridge && window.__cloudBridge.ready) {
-        window.__cloudBridge.deleteRecord(recId);
-      }
-      saveState();
-      pendingDeleteStudentId = null;
+      if (window.__cloudBridge && window.__cloudBridge.ready) window.__cloudBridge.deleteRecord(recId);
+      saveState(); pendingDeleteStudentId = null;
       if (expandedStudentId === recId) expandedStudentId = null;
-      populateFilters();
-      renderCargaView();
+      populateFilters(); renderCargaView();
+      if (!document.getElementById('edit-course-drawer')?.classList.contains('hidden')) renderEditCourseDrawer();
       if (currentTab === 'planilla') renderPlanillaView();
       showToast('Estudiante quitado del curso', 'info');
     }
@@ -2805,8 +2830,7 @@ function doPost(e) {
       if (!rec.encuentros[key]) rec.encuentros[key] = { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '' };
       rec.encuentros[key][field] = rec.encuentros[key][field] === value && (field === 'asistencia' || field === 'avance') ? '' : value;
       rec.encuentros[key].evaluador = getActiveSignerName();
-      saveState(rec);
-      renderCargaView();
+      saveState(rec); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2820,8 +2844,7 @@ function doPost(e) {
         rec.encuentros[key].asistencia = 'Presente';
         rec.encuentros[key].evaluador = getActiveSignerName();
       });
-      saveState();
-      renderCargaView();
+      saveState(); renderCargaView();
       showToast(`Presente marcado para ${list.length} estudiante(s) en Clase ${selectedClase}`);
     }
 
@@ -2829,51 +2852,28 @@ function doPost(e) {
       const notaDicNum = Number(rec.cierreDic);
       const notaFebNum = Number(rec.cierreFeb);
       const pendientes = buildContenidosLabel(rec);
-
-      if (!isNaN(notaDicNum) && notaDicNum >= 6 && notaDicNum <= 10) {
-        rec.califFinal = `Finalizado (${notaDicNum})`;
-        return;
-      }
-      if (!isNaN(notaFebNum) && notaFebNum >= 6 && notaFebNum <= 10) {
-        rec.califFinal = `Finalizado (${notaFebNum})`;
-        return;
-      }
-      if (rec.cierreFeb === 'EP') {
-        rec.califFinal = pendientes ? `ADEUDA (${pendientes})` : 'ADEUDA';
-        return;
-      }
-      if (rec.cierreDic === 'EP') {
-        rec.califFinal = 'EP (Febrero)';
-        return;
-      }
+      if (!isNaN(notaDicNum) && notaDicNum >= 6 && notaDicNum <= 10) { rec.califFinal = `Finalizado (${notaDicNum})`; return; }
+      if (!isNaN(notaFebNum) && notaFebNum >= 6 && notaFebNum <= 10) { rec.califFinal = `Finalizado (${notaFebNum})`; return; }
+      if (rec.cierreFeb === 'EP') { rec.califFinal = pendientes ? `ADEUDA (${pendientes})` : 'ADEUDA'; return; }
+      if (rec.cierreDic === 'EP') { rec.califFinal = 'EP (Febrero)'; return; }
       rec.califFinal = '';
     }
 
     function toggleCierreEP(recId, inst) {
       const rec = appState.records.find(r => r.id === recId);
       if (!rec) return;
-      if (inst === 'DIC') {
-        rec.cierreDic = rec.cierreDic === 'EP' ? '' : 'EP';
-      } else {
-        rec.cierreFeb = rec.cierreFeb === 'EP' ? '' : 'EP';
-      }
-      updateAutomaticCalifFinal(rec);
-      saveState(rec);
-      renderCargaView();
+      if (inst === 'DIC') rec.cierreDic = rec.cierreDic === 'EP' ? '' : 'EP';
+      else rec.cierreFeb = rec.cierreFeb === 'EP' ? '' : 'EP';
+      updateAutomaticCalifFinal(rec); saveState(rec); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
     function setCierreNota(recId, inst, val) {
       const rec = appState.records.find(r => r.id === recId);
       if (!rec) return;
-      if (inst === 'DIC') {
-        rec.cierreDic = val;
-      } else {
-        rec.cierreFeb = val;
-      }
-      updateAutomaticCalifFinal(rec);
-      saveState(rec);
-      renderCargaView();
+      if (inst === 'DIC') rec.cierreDic = val;
+      else rec.cierreFeb = val;
+      updateAutomaticCalifFinal(rec); saveState(rec); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2887,9 +2887,7 @@ function doPost(e) {
 
       const allowedCourses = getAllowedCoursesForCurrentUser();
       const cursos = allowedCourses || Object.keys(COURSE_ROSTERS);
-      if (cursoSel) {
-        cursoSel.innerHTML = cursos.map(c => `<option value="${c}" ${c === selectedCurso ? 'selected' : ''}>${c}</option>`).join('');
-      }
+      if (cursoSel) cursoSel.innerHTML = cursos.map(c => `<option value="${c}" ${c === selectedCurso ? 'selected' : ''}>${c}</option>`).join('');
 
       if (docSel) {
         if (!canViewAllSchool() && loggedTeacher) {
@@ -2902,28 +2900,19 @@ function doPost(e) {
         }
       }
 
-      modalCoDocentes = [];
-      renderModalCoDocentesList();
-      if (coPicker) {
-        coPicker.innerHTML = `<option value="">Seleccionar colega...</option>` +
-          DOCENTES_DB.map(d => `<option value="${d}">${d}</option>`).join('');
-      }
-
+      modalCoDocentes = []; renderModalCoDocentesList();
+      if (coPicker) coPicker.innerHTML = `<option value="">Seleccionar colega...</option>` + DOCENTES_DB.map(d => `<option value="${d}">${d}</option>`).join('');
       onModalCursoChange();
       modal.classList.remove('hidden');
     }
 
-    function closeAddStudentModal() {
-      document.getElementById('add-student-modal')?.classList.add('hidden');
-    }
+    function closeAddStudentModal() { document.getElementById('add-student-modal')?.classList.add('hidden'); }
 
     function onModalCursoChange() {
       const curso = document.getElementById('modal-curso')?.value || '1A';
       const espSel = document.getElementById('modal-espacio');
       const materias = getMateriasForCurso(curso);
-      if (espSel) {
-        espSel.innerHTML = materias.map(m => `<option value="${m}" ${m === selectedEspacio ? 'selected' : ''}>${m}</option>`).join('');
-      }
+      if (espSel) espSel.innerHTML = materias.map(m => `<option value="${m}" ${m === selectedEspacio ? 'selected' : ''}>${m}</option>`).join('');
       populateModalStudentDropdown();
     }
 
@@ -2932,15 +2921,10 @@ function doPost(e) {
       const titular = document.getElementById('modal-docente')?.value;
       const val = picker?.value || '';
       if (!val || val === titular || modalCoDocentes.includes(val)) return;
-      modalCoDocentes.push(val);
-      picker.value = '';
-      renderModalCoDocentesList();
+      modalCoDocentes.push(val); picker.value = ''; renderModalCoDocentesList();
     }
 
-    function removeModalCoDocente(doc) {
-      modalCoDocentes = modalCoDocentes.filter(d => d !== doc);
-      renderModalCoDocentesList();
-    }
+    function removeModalCoDocente(doc) { modalCoDocentes = modalCoDocentes.filter(d => d !== doc); renderModalCoDocentesList(); }
 
     function renderModalCoDocentesList() {
       const box = document.getElementById('modal-codocentes-list');
@@ -2981,12 +2965,9 @@ function doPost(e) {
 
       const checked = Array.from(document.querySelectorAll('.modal-student-cb:checked')).map(cb => cb.value);
       if (customStudent) checked.push(customStudent);
+      if (checked.length === 0) { showToast('Seleccioná al menos un estudiante del listado', 'warning'); return; }
 
-      if (checked.length === 0) {
-        showToast('Seleccioná al menos un estudiante del listado', 'warning');
-        return;
-      }
-
+      pushNavState();
       const team = [titular, ...modalCoDocentes.filter(d => d !== titular)];
       let addedCount = 0;
       const nowTs = Date.now();
@@ -2994,42 +2975,28 @@ function doPost(e) {
       checked.forEach((stName, idx) => {
         const exists = appState.records.find(r => r.curso === curso && r.espacio === espacio && r.estudiante === stName);
         if (exists) {
-          const mergedDocs = [...new Set([...getRecordDocentes(exists), ...team])];
-          exists.docentes = mergedDocs;
+          exists.docentes = [...new Set([...getRecordDocentes(exists), ...team])];
           exists.updatedAt = nowTs;
           if (contenidosManual && !exists.contenidos) exists.contenidos = contenidosManual;
         } else {
           appState.records.push({
             id: `rec_${nowTs}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
-            curso,
-            espacio,
-            docente: titular,
-            docentes: team,
-            estudiante: stName,
-            contenidos: contenidosManual,
-            planesPendientes: { 1: [], 2: [], 3: [], 4: [] },
-            encuentros: createEmptyEncuentros(),
-            cierreDic: '',
-            cierreFeb: '',
-            califFinal: '',
-            updatedAt: nowTs
+            curso, espacio, docente: titular, docentes: team, estudiante: stName, contenidos: contenidosManual,
+            planesPendientes: { 1: [], 2: [], 3: [], 4: [] }, encuentros: createEmptyEncuentros(),
+            cierreDic: '', cierreFeb: '', califFinal: '', updatedAt: nowTs
           });
           addedCount++;
         }
       });
 
-      selectedCurso = curso;
-      selectedEspacio = espacio;
-      saveState();
-      closeAddStudentModal();
-      populateFilters();
-      renderClasePills();
-      setCursoSubView('planes');
-      renderCargaView();
+      selectedCurso = curso; selectedEspacio = espacio;
+      saveState(); closeAddStudentModal(); populateFilters(); renderClasePills();
+      setCursoSubView('planes', false, false); renderCargaView();
+      if (!document.getElementById('edit-course-drawer')?.classList.contains('hidden')) renderEditCourseDrawer();
       showToast(`Curso ${curso} · ${espacio} cargado (${addedCount} nuevo/s). Paso 1: definí los Planes / Contenidos.`);
     }
 
-    // ==================== PLANILLA OFICIAL, EXCEL (.XLSX) Y PDF ====================
+    // ==================== PLANILLA, EXCEL (.XLSX) Y PDF ====================
     function renderPlanillaView() {
       const sheet = document.getElementById('printable-sheet');
       if (!sheet) return;
@@ -3061,9 +3028,7 @@ function doPost(e) {
           const it = enc[`${inst}_${c}`] || {};
           const code = it.asistencia === 'Presente' ? 'P' : it.asistencia === 'Ausente' ? 'A' : it.asistencia === 'Justificado' ? 'J' : '';
           const note = it.nota ? ` (${it.nota})` : '';
-          return `<td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold ${
-            code === 'P' ? 'text-emerald-800 bg-emerald-50/40' : code === 'A' ? 'text-rose-800 bg-rose-50/40' : ''
-          }">${code}${note}</td>`;
+          return `<td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold ${code === 'P' ? 'text-emerald-800 bg-emerald-50/40' : code === 'A' ? 'text-rose-800 bg-rose-50/40' : ''}">${code}${note}</td>`;
         };
 
         return `
@@ -3075,10 +3040,7 @@ function doPost(e) {
             ${showDic ? `<td class="border border-slate-300 px-2 py-1.5 text-center font-extrabold bg-indigo-50/50">${r.cierreDic || '-'}</td>` : ''}
             ${showFeb ? [1, 2, 3, 4, 5, 6].map(c => renderCell('FEB', c)).join('') : ''}
             ${showFeb ? `<td class="border border-slate-300 px-2 py-1.5 text-center font-extrabold bg-emerald-50/50">${r.cierreFeb || '-'}</td>` : ''}
-            <td class="border border-slate-300 px-2 py-1.5 text-center font-extrabold ${
-              (r.califFinal || '').startsWith('Finalizado') ? 'bg-emerald-100 text-emerald-950' :
-              (r.califFinal || '').startsWith('ADEUDA') ? 'bg-rose-100 text-rose-950' : 'bg-slate-50'
-            }">${r.califFinal || '-'}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-center font-extrabold ${(r.califFinal || '').startsWith('Finalizado') ? 'bg-emerald-100 text-emerald-950' : (r.califFinal || '').startsWith('ADEUDA') ? 'bg-rose-100 text-rose-950' : 'bg-slate-50'}">${r.califFinal || '-'}</td>
           </tr>
         `;
       }).join('');
@@ -3109,9 +3071,7 @@ function doPost(e) {
                 ${showFeb ? febHeaders + '<th class="border border-slate-300 px-1.5 py-1 text-center bg-emerald-100 text-emerald-950 font-bold">2° Cierre</th>' : ''}
               </tr>
             </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
+            <tbody>${rowsHtml}</tbody>
           </table>
           <div class="pt-6 grid grid-cols-2 gap-8 text-xs text-slate-600">
             <div class="border-t border-slate-400 pt-1.5 text-center">Firma del/de la Docente: <strong>${docNames}</strong></div>
@@ -3123,83 +3083,61 @@ function doPost(e) {
 
     function printPlanillaSheet() {
       const sheet = document.getElementById('printable-sheet');
-      if (!sheet || !sheet.innerHTML.trim()) {
-        window.print();
-        return;
-      }
+      if (!sheet || !sheet.innerHTML.trim()) { window.print(); return; }
       const printWin = window.open('', '_blank', 'width=1100,height=800');
-      if (!printWin) {
-        window.print();
-        return;
-      }
-      printWin.document.write(`<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Planilla PAA 2026/27 - ${selectedCurso} ${selectedEspacio}</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <style>
-    @page { size: landscape; margin: 10mm; }
-    body { font-family: Arial, sans-serif; color: #0f172a; background: #fff; padding: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    th, td { border: 1px solid #94a3b8; padding: 5px 6px; }
-  </style>
-</head>
-<body>
-  ${sheet.innerHTML}
-  <script>
-    window.onload = function() { setTimeout(function() { window.print(); }, 400); };
-  <\/script>
-</body>
-</html>`);
+      if (!printWin) { window.print(); return; }
+      printWin.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Planilla PAA 2026/27 - ${selectedCurso} ${selectedEspacio}</title><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#0f172a;background:#fff;padding:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #94a3b8;padding:5px 6px}</style></head><body>${sheet.innerHTML}<script>window.onload=function(){setTimeout(function(){window.print()},400)};<\/script></body></html>`);
       printWin.document.close();
     }
 
-    function finishStudentAndAdvance(recId) {
+    function saveAndCloseStudentCard(recId) {
+      const rec = appState.records.find(r => r.id === recId);
+      if (rec) saveState(rec);
+      pushNavState(); editingPlanesStudentId = null; expandedStudentId = null;
+      renderCargaView(); showToast('Cambios del estudiante guardados');
+    }
+
+    function goToAdjacentStudent(recId, delta) {
+      const rec = appState.records.find(r => r.id === recId);
+      if (rec) saveState(rec);
+
       const list = getFilteredRecords();
       const query = (document.getElementById('search-carga-input')?.value || '').trim().toLowerCase();
       const filtered = query ? list.filter(r => (r.estudiante || '').toLowerCase().includes(query)) : list;
       const currentIdx = filtered.findIndex(r => r.id === recId);
+      const targetIdx = currentIdx + delta;
 
-      editingPlanesStudentId = null;
-      if (currentIdx !== -1 && currentIdx < filtered.length - 1) {
-        const nextStudent = filtered[currentIdx + 1];
-        expandedStudentId = nextStudent.id;
-        editingPlanesStudentId = !buildContenidosLabel(nextStudent) ? nextStudent.id : null;
+      pushNavState(); editingPlanesStudentId = null;
+      if (targetIdx >= 0 && targetIdx < filtered.length) {
+        const targetStudent = filtered[targetIdx];
+        expandedStudentId = targetStudent.id;
+        editingPlanesStudentId = !buildContenidosLabel(targetStudent) ? targetStudent.id : null;
         renderCargaView();
         setTimeout(() => {
-          const nextCard = document.getElementById(`student-card-${nextStudent.id}`);
-          if (nextCard) nextCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const targetCard = document.getElementById(`student-card-${targetStudent.id}`);
+          if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 60);
-        showToast(`Guardado · Pasando a ${nextStudent.estudiante.split(',')[0]}`);
+        showToast(`Guardado · ${targetStudent.estudiante.split(',')[0]}`);
       } else {
-        expandedStudentId = null;
-        renderCargaView();
+        expandedStudentId = null; renderCargaView();
         showToast('Todos los estudiantes de la lista completados');
       }
     }
 
-    function exportTeacherExcelXLSX() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Librería de Excel no disponible', 'error');
-        return;
-      }
+    function finishStudentAndAdvance(recId) { goToAdjacentStudent(recId, 1); }
 
+    function exportTeacherExcelXLSX() {
+      if (typeof XLSX === 'undefined') { showToast('Librería de Excel no disponible', 'error'); return; }
       const allowed = getAllowedCoursesForCurrentUser();
       const scopeRecords = appState.records.filter(r => {
         if (allowed && !allowed.includes(r.curso)) return false;
         if (selectedDocente && selectedDocente !== 'ALL' && !isDocenteAssignedToRecord(r, selectedDocente)) return false;
         return true;
       });
-
-      if (scopeRecords.length === 0) {
-        showToast('No hay cursos ni estudiantes cargados para exportar', 'warning');
-        return;
-      }
+      if (scopeRecords.length === 0) { showToast('No hay cursos ni estudiantes cargados para exportar', 'warning'); return; }
 
       const wb = XLSX.utils.book_new();
       const groups = new Map();
-
       scopeRecords.forEach(r => {
         const key = `${r.curso}__${r.espacio}`;
         if (!groups.has(key)) groups.set(key, []);
@@ -3207,186 +3145,69 @@ function doPost(e) {
       });
 
       const usedSheetNames = new Set();
-
       Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es')).forEach(([key, recs]) => {
         const [curso, espacio] = key.split('__');
         recs.sort((a, b) => (a.estudiante || '').localeCompare(b.estudiante || '', 'es'));
-
-        const headers = [
-          'N°', 'Estudiante', 'Planes / Contenidos Adeudados',
-          'Dic C1', 'Dic C2', 'Dic C3', 'Dic C4', 'Dic C5', 'Dic C6', '1° Cierre (Dic)',
-          'Feb C1', 'Feb C2', 'Feb C3', 'Feb C4', 'Feb C5', 'Feb C6', '2° Cierre (Feb)',
-          'Calificación Final', 'Docente(s)'
-        ];
-
+        const headers = ['N°', 'Estudiante', 'Planes / Contenidos Adeudados', 'Dic C1', 'Dic C2', 'Dic C3', 'Dic C4', 'Dic C5', 'Dic C6', '1° Cierre (Dic)', 'Feb C1', 'Feb C2', 'Feb C3', 'Feb C4', 'Feb C5', 'Feb C6', '2° Cierre (Feb)', 'Calificación Final', 'Docente(s)'];
         const formatCell = (encObj, inst, c) => {
           const it = (encObj && encObj[`${inst}_${c}`]) || {};
           if (!it.asistencia && !it.nota && !it.avance) return '';
           const code = it.asistencia === 'Presente' ? 'P' : it.asistencia === 'Ausente' ? 'A' : it.asistencia === 'Justificado' ? 'J' : '';
-          const notaStr = it.nota ? ` (${it.nota})` : '';
-          const avStr = it.avance ? ` - ${it.avance}` : '';
-          return `${code}${notaStr}${avStr}`.trim();
+          return `${code}${it.nota ? ` (${it.nota})` : ''}${it.avance ? ` - ${it.avance}` : ''}`.trim();
         };
-
         const rows = recs.map((r, idx) => [
-          idx + 1,
-          r.estudiante || '',
-          buildContenidosLabel(r) || '-',
-          formatCell(r.encuentros, 'DIC', 1),
-          formatCell(r.encuentros, 'DIC', 2),
-          formatCell(r.encuentros, 'DIC', 3),
-          formatCell(r.encuentros, 'DIC', 4),
-          formatCell(r.encuentros, 'DIC', 5),
-          formatCell(r.encuentros, 'DIC', 6),
-          r.cierreDic || '',
-          formatCell(r.encuentros, 'FEB', 1),
-          formatCell(r.encuentros, 'FEB', 2),
-          formatCell(r.encuentros, 'FEB', 3),
-          formatCell(r.encuentros, 'FEB', 4),
-          formatCell(r.encuentros, 'FEB', 5),
-          formatCell(r.encuentros, 'FEB', 6),
-          r.cierreFeb || '',
-          r.califFinal || '',
-          getRecordDocentes(r).join(' / ')
+          idx + 1, r.estudiante || '', buildContenidosLabel(r) || '-',
+          formatCell(r.encuentros, 'DIC', 1), formatCell(r.encuentros, 'DIC', 2), formatCell(r.encuentros, 'DIC', 3),
+          formatCell(r.encuentros, 'DIC', 4), formatCell(r.encuentros, 'DIC', 5), formatCell(r.encuentros, 'DIC', 6), r.cierreDic || '',
+          formatCell(r.encuentros, 'FEB', 1), formatCell(r.encuentros, 'FEB', 2), formatCell(r.encuentros, 'FEB', 3),
+          formatCell(r.encuentros, 'FEB', 4), formatCell(r.encuentros, 'FEB', 5), formatCell(r.encuentros, 'FEB', 6), r.cierreFeb || '',
+          r.califFinal || '', getRecordDocentes(r).join(' / ')
         ]);
-
-        const aoa = [
-          [`COLEGIO E. ECHEVERRÍA - PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27`],
-          [`Curso: ${curso} | Espacio: ${espacio}`],
-          [],
-          headers,
-          ...rows
-        ];
-
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = [
-          { wch: 5 }, { wch: 30 }, { wch: 28 },
-          { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 },
-          { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 },
-          { wch: 20 }, { wch: 28 }
-        ];
-
+        const ws = XLSX.utils.aoa_to_sheet([[`COLEGIO E. ECHEVERRÍA - PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27`], [`Curso: ${curso} | Espacio: ${espacio}`], [], headers, ...rows]);
+        ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 28 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 20 }, { wch: 28 }];
         let baseName = `${curso} ${espacio}`.replace(/[\\/?*[\]:]/g, '').slice(0, 28).trim();
         let sheetName = baseName || 'Planilla';
         let suffix = 2;
-        while (usedSheetNames.has(sheetName)) {
-          sheetName = `${baseName.slice(0, 26)}_${suffix++}`;
-        }
+        while (usedSheetNames.has(sheetName)) sheetName = `${baseName.slice(0, 26)}_${suffix++}`;
         usedSheetNames.add(sheetName);
-
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
       });
 
       const ownerTag = (loggedTeacher || selectedDocente || 'CEE').split(',')[0].replace(/\s+/g, '_');
-      const dateTag = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Planilla_PAA_${ownerTag}_${dateTag}.xlsx`);
+      XLSX.writeFile(wb, `Planilla_PAA_${ownerTag}_${new Date().toISOString().slice(0, 10)}.xlsx`);
       showToast(`Excel descargado con ${groups.size} pestaña(s)`);
     }
 
-    function exportCurrentSpaceCSV() {
-      const records = getFilteredRecords();
-      if (records.length === 0) {
-        showToast('No hay registros para exportar', 'warning');
-        return;
-      }
-      const headers = ['Curso', 'Espacio', 'Docentes', 'Estudiante', 'Adeuda', 'Cierre Dic', 'Cierre Feb', 'Calif Final'];
-      const lines = [headers.join(';')];
-      records.forEach(r => {
-        lines.push([
-          r.curso, r.espacio, getRecordDocentes(r).join(' / '), r.estudiante,
-          buildContenidosLabel(r), r.cierreDic || '', r.cierreFeb || '', r.califFinal || ''
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
-      });
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Planilla_PAA_${selectedCurso}_${selectedEspacio}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportAllRecordsCSV() {
-      const headers = ['Curso', 'Espacio', 'Docentes', 'Estudiante', 'Adeuda', 'Cierre Dic', 'Cierre Feb', 'Calif Final'];
-      const lines = [headers.join(';')];
-      appState.records.forEach(r => {
-        lines.push([
-          r.curso, r.espacio, getRecordDocentes(r).join(' / '), r.estudiante,
-          buildContenidosLabel(r), r.cierreDic || '', r.cierreFeb || '', r.califFinal || ''
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
-      });
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Consolidado_PAA_2026_27.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // ==================== LEGAJO POR ESTUDIANTE Y ESTADÍSTICAS ====================
+    // ==================== LEGAJO, ESTADÍSTICAS Y AVISOS ====================
     function renderStudentSelectorList() {
       const sel = document.getElementById('student-global-select');
       const filter = (document.getElementById('student-global-search')?.value || '').trim().toLowerCase();
       if (!sel) return;
       const allowed = getAllowedCoursesForCurrentUser();
       const recs = appState.records.filter(r => !allowed || allowed.includes(r.curso));
-      const names = [...new Set(recs.map(r => r.estudiante))].sort((a, b) => a.localeCompare(b, 'es'))
-        .filter(n => !filter || n.toLowerCase().includes(filter));
+      const names = [...new Set(recs.map(r => r.estudiante))].sort((a, b) => a.localeCompare(b, 'es')).filter(n => !filter || n.toLowerCase().includes(filter));
       if (!selectedStudentProfile && names.length > 0) selectedStudentProfile = names[0];
       sel.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}" ${n === selectedStudentProfile ? 'selected' : ''}>${n}</option>`).join('');
     }
 
-    function selectStudentProfile(name) {
-      selectedStudentProfile = name;
-      renderStudentProfile();
-    }
+    function selectStudentProfile(name) { selectedStudentProfile = name; renderStudentProfile(); }
 
     function renderStudentProfile() {
       const box = document.getElementById('student-profile-container');
       if (!box) return;
-      if (!selectedStudentProfile) {
-        box.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-xs text-slate-500">Seleccioná un estudiante para ver su legajo consolidado.</div>`;
-        return;
-      }
+      if (!selectedStudentProfile) { box.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-xs text-slate-500">Seleccioná un estudiante para ver su legajo consolidado.</div>`; return; }
       const recs = appState.records.filter(r => r.estudiante === selectedStudentProfile);
-      box.innerHTML = `
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-          <div class="border-b border-slate-200 pb-3">
-            <h3 class="font-display font-extrabold text-slate-900 text-base">${selectedStudentProfile}</h3>
-            <p class="text-xs text-slate-500">Trayectoria consolidada del Período de Apoyo y Acompañamiento 2026/27</p>
-          </div>
-          <div class="space-y-3">
-            ${recs.map(r => `
-              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-bold text-xs text-brand-900">${r.curso} · ${r.espacio}</span>
-                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200">${r.califFinal || r.cierreDic || 'En seguimiento'}</span>
-                </div>
-                <p class="text-xs text-slate-600"><strong>Adeuda:</strong> ${buildContenidosLabel(r) || 'Sin detalle'}</p>
-                <p class="text-[11px] text-slate-500"><strong>Docente(s):</strong> ${getRecordDocentes(r).join(' / ')}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
+      box.innerHTML = `<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4"><div class="border-b border-slate-200 pb-3"><h3 class="font-display font-extrabold text-slate-900 text-base">${selectedStudentProfile}</h3><p class="text-xs text-slate-500">Trayectoria consolidada del Período de Apoyo y Acompañamiento 2026/27</p></div><div class="space-y-3">${recs.map(r => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-xs text-brand-900">${r.curso} · ${r.espacio}</span><span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200">${r.califFinal || r.cierreDic || 'En seguimiento'}</span></div><p class="text-xs text-slate-600"><strong>Adeuda:</strong> ${buildContenidosLabel(r) || 'Sin detalle'}</p><p class="text-[11px] text-slate-500"><strong>Docente(s):</strong> ${getRecordDocentes(r).join(' / ')}</p></div>`).join('')}</div></div>`;
     }
 
     function copyFamilyMessage() {
       if (!selectedStudentProfile) return;
       const recs = appState.records.filter(r => r.estudiante === selectedStudentProfile);
-      const lines = [
-        `Colegio E. Echeverría — Informe Período de Apoyo y Acompañamiento 2026/27`,
-        `Estudiante: ${selectedStudentProfile}`,
-        ...recs.map(r => `• ${r.espacio} (${r.curso}): ${r.califFinal || r.cierreDic || 'En proceso'} — Adeuda: ${buildContenidosLabel(r) || '-'}`)
-      ];
-      copyStringToClipboard(lines.join('\n'));
+      copyStringToClipboard([`Colegio E. Echeverría — Informe Período de Apoyo y Acompañamiento 2026/27`, `Estudiante: ${selectedStudentProfile}`, ...recs.map(r => `• ${r.espacio} (${r.curso}): ${r.califFinal || r.cierreDic || 'En proceso'} — Adeuda: ${buildContenidosLabel(r) || '-'}`)].join('\n'));
       showToast('Mensaje para familia copiado al portapapeles');
     }
 
-    function printStudentLegajo() {
-      window.print();
-    }
+    function printStudentLegajo() { window.print(); }
 
     function renderStatsView() {
       const kpiGrid = document.getElementById('stats-kpi-grid');
@@ -3411,50 +3232,23 @@ function doPost(e) {
         { label: 'Finalizados (6 a 10)', val: finalizados, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
         { label: 'En Proceso (Febrero)', val: enFebrero, color: 'text-amber-800 bg-amber-50 border-amber-200' },
         { label: 'Adeudan (Próximo Año)', val: adeudan, color: 'text-rose-800 bg-rose-50 border-rose-200' }
-      ].map(k => `
-        <div class="rounded-2xl p-4 border ${k.color}">
-          <div class="text-2xl font-display font-extrabold">${k.val}</div>
-          <div class="text-xs font-semibold opacity-80">${k.label}</div>
-        </div>
-      `).join('');
+      ].map(k => `<div class="rounded-2xl p-4 border ${k.color}"><div class="text-2xl font-display font-extrabold">${k.val}</div><div class="text-xs font-semibold opacity-80">${k.label}</div></div>`).join('');
 
       const subjects = [...new Set(recs.map(r => r.espacio))];
       bySubject.innerHTML = subjects.map(sub => {
         const subRecs = recs.filter(r => r.espacio === sub);
         const subOk = subRecs.filter(r => (r.califFinal || '').startsWith('Finalizado')).length;
         const pct = subRecs.length ? Math.round((subOk / subRecs.length) * 100) : 0;
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="truncate pr-2">${sub}</span>
-              <span>${subOk}/${subRecs.length} (${pct}%)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
+        return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span class="truncate pr-2">${sub}</span><span>${subOk}/${subRecs.length} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div></div>`;
       }).join('') || `<p class="text-xs text-slate-400">Sin datos cargados aún.</p>`;
 
       const alerts = recs.filter(r => {
         const encVals = Object.values(r.encuentros || {});
-        const abs = encVals.filter(e => e.asistencia === 'Ausente').length;
-        const noProg = encVals.filter(e => e.avance === 'Sin avances').length;
-        return abs >= 2 || noProg >= 2;
+        return encVals.filter(e => e.asistencia === 'Ausente').length >= 2 || encVals.filter(e => e.avance === 'Sin avances').length >= 2;
       });
-
-      alertsList.innerHTML = alerts.map(r => `
-        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-rose-900">${r.estudiante} (${r.curso})</div>
-            <div class="text-rose-700">${r.espacio} · Requiere seguimiento</div>
-          </div>
-          <button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Dar Aviso</button>
-        </div>
-      `).join('') || `<p class="text-xs text-slate-400">No se registran alertas críticas de inasistencias.</p>`;
+      alertsList.innerHTML = alerts.map(r => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-rose-900">${r.estudiante} (${r.curso})</div><div class="text-rose-700">${r.espacio} · Requiere seguimiento</div></div><button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Dar Aviso</button></div>`).join('') || `<p class="text-xs text-slate-400">No se registran alertas críticas de inasistencias.</p>`;
     }
 
-    // ==================== DAR AVISO INSTITUCIONAL ====================
     let currentAvisoTarget = 'DIRECCION';
 
     function initAvisoView() {
@@ -3466,15 +3260,9 @@ function doPost(e) {
       }
       if (cursoSel) {
         const spaces = [...new Set(appState.records.map(r => `${r.curso}__${r.espacio}`))];
-        cursoSel.innerHTML = `<option value="">Sin especificar curso...</option>` +
-          spaces.map(k => {
-            const [c, e] = k.split('__');
-            const isCurr = c === selectedCurso && e === selectedEspacio;
-            return `<option value="${k}" ${isCurr ? 'selected' : ''}>${c} · ${e}</option>`;
-          }).join('');
+        cursoSel.innerHTML = `<option value="">Sin especificar curso...</option>` + spaces.map(k => { const [c, e] = k.split('__'); return `<option value="${k}" ${c === selectedCurso && e === selectedEspacio ? 'selected' : ''}>${c} · ${e}</option>`; }).join('');
       }
-      onAvisoCursoChange();
-      selectAvisoTarget(currentAvisoTarget);
+      onAvisoCursoChange(); selectAvisoTarget(currentAvisoTarget);
     }
 
     function openQuickAvisoForStudent(recId) {
@@ -3494,13 +3282,9 @@ function doPost(e) {
       currentAvisoTarget = target;
       ['DIRECCION', 'REF_PRECEPTORES', 'PRECEPTOR'].forEach(t => {
         const btn = document.getElementById(`aviso-target-${t}`);
-        if (!btn) return;
-        btn.className = t === target
-          ? 'aviso-target-btn p-3.5 rounded-2xl border-2 border-brand-600 bg-brand-50/70 text-left transition cursor-pointer'
-          : 'aviso-target-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-brand-300 text-left transition cursor-pointer';
+        if (btn) btn.className = t === target ? 'aviso-target-btn p-3.5 rounded-2xl border-2 border-brand-600 bg-brand-50/70 text-left transition cursor-pointer' : 'aviso-target-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-brand-300 text-left transition cursor-pointer';
       });
-      const picker = document.getElementById('aviso-preceptor-picker');
-      if (picker) picker.classList.toggle('hidden', target !== 'PRECEPTOR');
+      document.getElementById('aviso-preceptor-picker')?.classList.toggle('hidden', target !== 'PRECEPTOR');
       updateAvisoPreview();
     }
 
@@ -3508,35 +3292,25 @@ function doPost(e) {
       const val = document.getElementById('aviso-curso-select')?.value || '';
       const stSel = document.getElementById('aviso-student-select');
       if (!stSel) return;
-      if (!val) {
-        stSel.innerHTML = `<option value="">Sin especificar estudiante...</option>`;
-      } else {
+      if (!val) stSel.innerHTML = `<option value="">Sin especificar estudiante...</option>`;
+      else {
         const [c, e] = val.split('__');
         const sts = appState.records.filter(r => r.curso === c && r.espacio === e).map(r => r.estudiante);
-        stSel.innerHTML = `<option value="">Todos / General del curso</option>` +
-          sts.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+        stSel.innerHTML = `<option value="">Todos / General del curso</option>` + sts.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
       }
       updateAvisoPreview();
     }
 
     function setAvisoMotivo(txt) {
       const box = document.getElementById('aviso-mensaje-input');
-      if (box) {
-        box.value = box.value ? `${box.value}\n${txt}` : txt;
-        updateAvisoPreview();
-      }
+      if (box) { box.value = box.value ? `${box.value}\n${txt}` : txt; updateAvisoPreview(); }
     }
 
     function updateAvisoPreview() {
       let emails = [];
-      if (currentAvisoTarget === 'DIRECCION') {
-        emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar', 'mauricio.torres@vaneduc.edu.ar'];
-      } else if (currentAvisoTarget === 'REF_PRECEPTORES') {
-        emails = ['alejandro.angelucci@vaneduc.edu.ar'];
-      } else {
-        const chosen = document.getElementById('aviso-preceptor-select')?.value;
-        if (chosen) emails = [chosen];
-      }
+      if (currentAvisoTarget === 'DIRECCION') emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar', 'mauricio.torres@vaneduc.edu.ar'];
+      else if (currentAvisoTarget === 'REF_PRECEPTORES') emails = ['alejandro.angelucci@vaneduc.edu.ar'];
+      else { const chosen = document.getElementById('aviso-preceptor-select')?.value; if (chosen) emails = [chosen]; }
 
       const cursoVal = document.getElementById('aviso-curso-select')?.value || '';
       const stVal = document.getElementById('aviso-student-select')?.value || '';
@@ -3544,23 +3318,12 @@ function doPost(e) {
       const [c, e] = cursoVal ? cursoVal.split('__') : ['', ''];
 
       const subject = `Aviso PAA 26/27 CEE${c ? ` - ${c} (${e})` : ''}${stVal ? ` - ${stVal}` : ''}`;
-      const body = [
-        `Estimados/as,`,
-        ``,
-        `Se envía el siguiente aviso desde el Sistema de Seguimiento PAA 2026/27 - Colegio E. Echeverría:`,
-        c ? `• Curso / Espacio: ${c} - ${e}` : '',
-        stVal ? `• Estudiante: ${stVal}` : '',
-        `• Docente / Remitente: ${getActiveSignerName()} (${activeUserEmail})`,
-        ``,
-        `Detalle:`,
-        msgVal || '(Completar detalle del aviso)'
-      ].filter(Boolean).join('\n');
+      const body = [`Estimados/as,`, ``, `Se envía el siguiente aviso desde el Sistema de Seguimiento PAA 2026/27 - Colegio E. Echeverría:`, c ? `• Curso / Espacio: ${c} - ${e}` : '', stVal ? `• Estudiante: ${stVal}` : '', `• Docente / Remitente: ${getActiveSignerName()} (${activeUserEmail})`, ``, `Detalle:`, msgVal || '(Completar detalle del aviso)'].filter(Boolean).join('\n');
 
       const destEl = document.getElementById('aviso-destinatarios-preview');
       const subjEl = document.getElementById('aviso-asunto-preview');
       const mailtoEl = document.getElementById('aviso-mailto-link');
       const gmailEl = document.getElementById('aviso-gmail-link');
-
       if (destEl) destEl.textContent = emails.join(', ');
       if (subjEl) subjEl.textContent = subject;
       if (mailtoEl) mailtoEl.href = `mailto:${emails.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -3568,10 +3331,7 @@ function doPost(e) {
     }
 
     function copyAvisoText() {
-      const dest = document.getElementById('aviso-destinatarios-preview')?.textContent || '';
-      const subj = document.getElementById('aviso-asunto-preview')?.textContent || '';
-      const msg = document.getElementById('aviso-mensaje-input')?.value || '';
-      copyStringToClipboard(`Para: ${dest}\nAsunto: ${subj}\n\n${msg}`);
+      copyStringToClipboard(`Para: ${document.getElementById('aviso-destinatarios-preview')?.textContent || ''}\nAsunto: ${document.getElementById('aviso-asunto-preview')?.textContent || ''}\n\n${document.getElementById('aviso-mensaje-input')?.value || ''}`);
       showToast('Texto del aviso copiado al portapapeles');
     }
 
@@ -3582,40 +3342,13 @@ function doPost(e) {
       const gasInput = document.getElementById('gas-url-input');
       if (gasInput) gasInput.value = getActiveGasUrl();
       updateCloudSyncBadge('ok');
-
-      if (badges) {
-        badges.innerHTML = Object.keys(COURSE_ROSTERS).map(c => `
-          <span class="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 text-xs font-bold">
-            ${c}: ${COURSE_ROSTERS[c].length} alumnos
-          </span>
-        `).join('');
-      }
-
-      if (emailsGrid) {
-        emailsGrid.innerHTML = DOCENTES_DB.map(d => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-            <div class="text-[11px] font-bold text-slate-800 truncate">${d}</div>
-            <input type="email" data-doc-email="${d.replace(/"/g, '&quot;')}" value="${DOCENTES_EMAILS[d] || ''}"
-              class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700">
-          </div>
-        `).join('');
-      }
+      if (badges) badges.innerHTML = Object.keys(COURSE_ROSTERS).map(c => `<span class="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 text-xs font-bold">${c}: ${COURSE_ROSTERS[c].length} alumnos</span>`).join('');
+      if (emailsGrid) emailsGrid.innerHTML = DOCENTES_DB.map(d => `<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1"><div class="text-[11px] font-bold text-slate-800 truncate">${d}</div><input type="email" data-doc-email="${d.replace(/"/g, '&quot;')}" value="${DOCENTES_EMAILS[d] || ''}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700"></div>`).join('');
     }
 
     function saveDocentesEmails() {
-      document.querySelectorAll('input[data-doc-email]').forEach(inp => {
-        const doc = inp.getAttribute('data-doc-email');
-        if (doc) DOCENTES_EMAILS[doc] = inp.value.trim().toLowerCase();
-      });
-      saveCourseRosters();
-      showToast('Correos institucionales actualizados en la nube');
-    }
-
-    function resetDefaultRosters() {
-      COURSE_ROSTERS = JSON.parse(JSON.stringify(DEFAULT_COURSE_ROSTERS));
-      saveCourseRosters();
-      renderRosterBadges();
-      showToast('Nómina base 2026 restaurada');
+      document.querySelectorAll('input[data-doc-email]').forEach(inp => { const doc = inp.getAttribute('data-doc-email'); if (doc) DOCENTES_EMAILS[doc] = inp.value.trim().toLowerCase(); });
+      saveCourseRosters(); showToast('Correos institucionales actualizados en la nube');
     }
 
     function handleExcelRosterUpload(event) {
@@ -3630,242 +3363,83 @@ function doPost(e) {
             const cleanCurso = sheetName.trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
             if (COURSE_ROSTERS[cleanCurso] !== undefined) {
               const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
-              const students = rows.flat()
-                .map(normalizeStudentName)
-                .filter(v => v.length > 3 && !v.startsWith('APELLIDO') && !v.startsWith('ESTUDIANTE') && !v.startsWith('ALUMNO'));
-              if (students.length > 0) {
-                COURSE_ROSTERS[cleanCurso] = [...new Set(students)];
-                loadedSheets++;
-              }
+              const students = rows.flat().map(normalizeStudentName).filter(v => v.length > 3 && !v.startsWith('APELLIDO') && !v.startsWith('ESTUDIANTE') && !v.startsWith('ALUMNO'));
+              if (students.length > 0) { COURSE_ROSTERS[cleanCurso] = [...new Set(students)]; loadedSheets++; }
             }
           });
-          saveCourseRosters();
-          renderRosterBadges();
-          if (loadedSheets > 0) {
-            showToast(`Excel cargado (${loadedSheets} cursos). Tocá "Descargar index.html con Nómina Fija" para fijarlo en GitHub.`);
-          } else {
-            showToast('No se detectaron pestañas con nombres de curso (1A, 1B, 2A, etc.) en el Excel', 'warning');
-          }
-        } catch (err) {
-          showToast('No se pudo procesar el archivo Excel', 'error');
-        }
+          saveCourseRosters(); renderRosterBadges();
+          if (loadedSheets > 0) showToast(`Excel cargado (${loadedSheets} cursos). Tocá "Descargar index.html con Nómina Fija" para fijarlo en GitHub.`);
+          else showToast('No se detectaron pestañas con nombres de curso (1A, 1B, 2A, etc.) en el Excel', 'warning');
+        } catch (err) { showToast('No se pudo procesar el archivo Excel', 'error'); }
       };
-      reader.readAsArrayBuffer(file);
-      event.target.value = '';
+      reader.readAsArrayBuffer(file); event.target.value = '';
     }
 
     function downloadStandaloneAppWithRosters() {
       const totalStudents = Object.values(COURSE_ROSTERS).reduce((acc, arr) => acc + arr.length, 0);
-      if (totalStudents === 0) {
-        showToast('Primero cargá el archivo Excel de alumnos antes de descargar', 'warning');
-        return;
-      }
+      if (totalStudents === 0) { showToast('Primero cargá el archivo Excel de alumnos antes de descargar', 'warning'); return; }
       const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const serializedRosters = JSON.stringify(COURSE_ROSTERS, null, 6);
-      const updatedHtml = currentHtml.replace(
-        /const DEFAULT_COURSE_ROSTERS = \{[\s\S]*?\};/,
-        `const DEFAULT_COURSE_ROSTERS = ${serializedRosters};`
-      );
+      const updatedHtml = currentHtml.replace(/const DEFAULT_COURSE_ROSTERS = \{[\s\S]*?\};/, `const DEFAULT_COURSE_ROSTERS = ${JSON.stringify(COURSE_ROSTERS, null, 6)};`);
       const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      a.click();
+      a.href = url; a.download = 'index.html'; a.click();
       URL.revokeObjectURL(url);
-      showToast(`index.html descargado con ${totalStudents} alumnos fijos. Subilo a GitHub para que todos los celulares lo vean.`);
+      showToast(`index.html descargado con ${totalStudents} alumnos fijos.`);
     }
 
-    function toggleGasGuideModal() {
-      document.getElementById('gas-setup-guide')?.classList.toggle('hidden');
-    }
-
-    function copyGasScriptCode() {
-      const code = document.getElementById('gas-script-code')?.textContent || '';
-      copyStringToClipboard(code);
-      showToast('Código para Google Apps Script copiado');
-    }
-
-    function saveGasUrl() {
-      const val = (document.getElementById('gas-url-input')?.value || '').trim();
-      try {
-        localStorage.setItem(GAS_URL_KEY, val);
-      } catch (e) {}
-      updateCloudSyncBadge('ok');
-      showToast('Enlace de Google Drive guardado');
-    }
+    function toggleGasGuideModal() { document.getElementById('gas-setup-guide')?.classList.toggle('hidden'); }
+    function copyGasScriptCode() { copyStringToClipboard(document.getElementById('gas-script-code')?.textContent || ''); showToast('Código para Google Apps Script copiado'); }
+    function saveGasUrl() { try { localStorage.setItem(GAS_URL_KEY, (document.getElementById('gas-url-input')?.value || '').trim()); } catch (e) {} updateCloudSyncBadge('ok'); showToast('Enlace de Google Drive guardado'); }
 
     async function syncWithGoogleSheets(action = 'push', silent = false) {
       const url = getActiveGasUrl();
       if (!url) return;
-      if (isSyncInFlight) {
-        if (action === 'push') pendingPushAfterSync = true;
-        return;
-      }
+      if (isSyncInFlight) { if (action === 'push') pendingPushAfterSync = true; return; }
       isSyncInFlight = true;
       try {
         if (action === 'pull') {
           const sep = url.includes('?') ? '&' : '?';
-          const freshUrl = `${url}${sep}t=${Date.now()}`;
-          const res = await fetch(freshUrl, { cache: 'no-store', redirect: 'follow' });
-          const text = await res.text();
-          let data = null;
-          try { data = JSON.parse(text); } catch (e) {}
-          if (!data || data.ok === false) {
-            updateCloudSyncBadge('error');
-            if (!silent) showToast('Google Drive requiere que la implementación esté en "Quién tiene acceso: Cualquier usuario"', 'warning');
-            return;
-          }
+          const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store', redirect: 'follow' });
+          let data = null; try { data = JSON.parse(await res.text()); } catch (e) {}
+          if (!data || data.ok === false) { updateCloudSyncBadge('error'); return; }
           const remoteState = data.state ? data.state : (Array.isArray(data.records) ? data : null);
           if (remoteState && Array.isArray(remoteState.records)) {
-            if (remoteState.rosters && Object.keys(remoteState.rosters).length > 0) {
-              COURSE_ROSTERS = stripSampleStudentsFromRosters(remoteState.rosters);
-              try { localStorage.setItem(LOCAL_ROSTERS_KEY, JSON.stringify(COURSE_ROSTERS)); } catch (e) {}
-            }
-            if (remoteState.docentesEmails && Object.keys(remoteState.docentesEmails).length > 0) {
-              DOCENTES_EMAILS = { ...PRESET_DOCENTES_EMAILS, ...remoteState.docentesEmails };
-            }
-
+            if (remoteState.rosters && Object.keys(remoteState.rosters).length > 0) { COURSE_ROSTERS = stripSampleStudentsFromRosters(remoteState.rosters); try { localStorage.setItem(LOCAL_ROSTERS_KEY, JSON.stringify(COURSE_ROSTERS)); } catch (e) {} }
+            if (remoteState.docentesEmails && Object.keys(remoteState.docentesEmails).length > 0) DOCENTES_EMAILS = { ...PRESET_DOCENTES_EMAILS, ...remoteState.docentesEmails };
             const filteredRemote = remoteState.records.filter(r => r && !deletedRecordIds.has(r.id));
-            const mergedRecords = mergeRecordsById(appState.records, filteredRemote);
-            const mergedPlanes = { ...(remoteState.planes || {}), ...(appState.planes || {}) };
-            const mergedFechas = { ...(remoteState.fechasClases || {}), ...(appState.fechasClases || {}) };
-
-            const nextJson = JSON.stringify({
-              records: mergedRecords,
-              planes: mergedPlanes,
-              fechasClases: mergedFechas
-            });
-            const currJson = JSON.stringify(appState);
-
-            if (nextJson !== currJson) {
-              appState = JSON.parse(nextJson);
-              persistLocalState();
-              populateFilters();
-              renderClasePills();
-              if (cursoSubView === 'planes') renderPlanesEditor();
-              if (cursoSubView === 'fechas') renderFechasStepEditor();
+            const nextJson = JSON.stringify({ records: mergeRecordsById(appState.records, filteredRemote), planes: { ...(remoteState.planes || {}), ...(appState.planes || {}) }, fechasClases: { ...(remoteState.fechasClases || {}), ...(appState.fechasClases || {}) } });
+            if (nextJson !== JSON.stringify(appState)) {
+              appState = JSON.parse(nextJson); persistLocalState(); populateFilters(); renderClasePills();
               if (currentTab === 'carga') renderCargaView();
               if (currentTab === 'planilla') renderPlanillaView();
-              if (currentTab === 'estadisticas') renderStatsView();
-              if (currentTab === 'alumno') {
-                renderStudentSelectorList();
-                renderStudentProfile();
-              }
-              if (currentTab === 'sync') renderRosterBadges();
             }
-            initialPullCompleted = true;
-            updateCloudSyncBadge('ok');
-            if (!silent) showToast(`Sincronizado en tiempo real (${appState.records.length} registro/s)`);
+            initialPullCompleted = true; updateCloudSyncBadge('ok');
           }
         } else {
-          if (!initialPullCompleted && appState.records.length === 0) {
-            isSyncInFlight = false;
-            await syncWithGoogleSheets('pull', true);
-            return;
-          }
-          const payloadObj = {
-            action: 'saveAll',
-            updatedBy: getActiveSignerName(),
-            deletedIds: Array.from(deletedRecordIds),
-            records: appState.records || [],
-            planes: appState.planes || {},
-            fechasClases: appState.fechasClases || {},
-            rosters: COURSE_ROSTERS
-          };
-
-          let data = null;
-          try {
-            const res = await fetch(url, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payloadObj)
-            });
-            const text = await res.text();
-            data = JSON.parse(text);
-          } catch (postErr) {
-            data = null;
-          }
-
-          if (!data || !data.ok) {
-            const sep = url.includes('?') ? '&' : '?';
-            const recordsList = appState.records || [];
-            const chunkSize = 2;
-            if (recordsList.length === 0) {
-              const emptyPayload = encodeURIComponent(JSON.stringify({
-                deletedIds: Array.from(deletedRecordIds),
-                records: [],
-                planes: appState.planes || {},
-                fechasClases: appState.fechasClases || {}
-              }));
-              const gRes = await fetch(`${url}${sep}action=saveChunk&payload=${emptyPayload}&t=${Date.now()}`, { cache: 'no-store', redirect: 'follow' });
-              try { data = JSON.parse(await gRes.text()); } catch (e) {}
-            } else {
-              for (let i = 0; i < recordsList.length; i += chunkSize) {
-                const slice = recordsList.slice(i, i + chunkSize);
-                const chunkPayload = encodeURIComponent(JSON.stringify({
-                  deletedIds: i === 0 ? Array.from(deletedRecordIds) : [],
-                  records: slice,
-                  planes: i === 0 ? (appState.planes || {}) : {},
-                  fechasClases: i === 0 ? (appState.fechasClases || {}) : {}
-                }));
-                const gRes = await fetch(`${url}${sep}action=saveChunk&payload=${chunkPayload}&t=${Date.now()}`, { cache: 'no-store', redirect: 'follow' });
-                try { data = JSON.parse(await gRes.text()); } catch (e) {}
-              }
-            }
-          }
-
-          if (data && data.ok) {
-            if (Array.isArray(data.records)) {
-              appState.records = data.records.map(normalizeRecord).filter(Boolean);
-              persistLocalState();
-              populateFilters();
-              if (currentTab === 'carga') renderCargaView();
-              if (currentTab === 'planilla') renderPlanillaView();
-            }
-            deletedRecordIds.clear();
-            updateCloudSyncBadge('ok');
-            if (!silent) showToast(`Guardado y sincronizado (${data.count ?? appState.records.length} registro/s)`);
-          } else {
-            updateCloudSyncBadge('error');
-            if (!silent) showToast('No se pudo confirmar guardado en Google Drive.', 'error');
-          }
+          const payloadObj = { action: 'saveAll', updatedBy: getActiveSignerName(), deletedIds: Array.from(deletedRecordIds), records: appState.records || [], planes: appState.planes || {}, fechasClases: appState.fechasClases || {}, rosters: COURSE_ROSTERS };
+          const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payloadObj) });
+          let data = null; try { data = JSON.parse(await res.text()); } catch (e) {}
+          if (data && data.ok) { deletedRecordIds.clear(); updateCloudSyncBadge('ok'); }
         }
-      } catch (err) {
-        updateCloudSyncBadge('error');
-        if (!silent) showToast('No se pudo conectar con Google Drive.', 'error');
-      } finally {
-        isSyncInFlight = false;
-        if (pendingPushAfterSync) {
-          pendingPushAfterSync = false;
-          setTimeout(() => syncWithGoogleSheets('push', true), 250);
-        }
-      }
+      } catch (err) { updateCloudSyncBadge('error'); }
+      finally { isSyncInFlight = false; if (pendingPushAfterSync) { pendingPushAfterSync = false; setTimeout(() => syncWithGoogleSheets('push', true), 250); } }
     }
 
-    // ==================== ACCESO INSTITUCIONAL (CORREO + CÓDIGO 983) ====================
+    // ==================== ACCESO INSTITUCIONAL ====================
     function resolveDocenteByEmail(rawEmail) {
       const clean = String(rawEmail || '').trim().toLowerCase().replace(/\s+/g, '');
-      if (!clean.endsWith('@vaneduc.edu.ar') && !clean.endsWith('@uai.edu.ar')) {
-        return null;
-      }
+      if (!clean.endsWith('@vaneduc.edu.ar') && !clean.endsWith('@uai.edu.ar')) return null;
       const userPrefix = clean.split('@')[0];
-      for (const [docName, docEmail] of Object.entries(DOCENTES_EMAILS)) {
-        if (String(docEmail).toLowerCase() === clean) return docName;
-      }
-      for (const [docName, docEmail] of Object.entries(DOCENTES_EMAILS)) {
-        if (String(docEmail).toLowerCase().split('@')[0] === userPrefix) return docName;
-      }
+      for (const [docName, docEmail] of Object.entries(DOCENTES_EMAILS)) { if (String(docEmail).toLowerCase() === clean) return docName; }
+      for (const [docName, docEmail] of Object.entries(DOCENTES_EMAILS)) { if (String(docEmail).toLowerCase().split('@')[0] === userPrefix) return docName; }
       const alphaPrefix = normalizeAlpha(userPrefix);
       for (const docName of DOCENTES_DB) {
         const surname = normalizeAlpha(docName.split(',')[0]);
         if (surname.length >= 4 && alphaPrefix.includes(surname)) return docName;
       }
       const parts = userPrefix.split(/[._-]+/).filter(Boolean);
-      const formatted = parts.length >= 2
-        ? `${parts[parts.length - 1].toUpperCase()}, ${parts.slice(0, -1).join(' ').toUpperCase()}`
-        : userPrefix.toUpperCase();
+      const formatted = parts.length >= 2 ? `${parts[parts.length - 1].toUpperCase()}, ${parts.slice(0, -1).join(' ').toUpperCase()}` : userPrefix.toUpperCase();
       DOCENTES_EMAILS[formatted] = clean;
       if (!DOCENTES_DB.includes(formatted)) DOCENTES_DB.push(formatted);
       return formatted;
@@ -3876,150 +3450,70 @@ function doPost(e) {
       const codeInput = document.getElementById('gate-code-input');
       const rawEmail = (emailInput?.value || '').trim().toLowerCase().replace(/\s+/g, '');
       const rawCode = (codeInput?.value || '').trim().replace(/\s+/g, '');
-
-      if (rawCode !== INSTITUTIONAL_ACCESS_CODE) {
-        showToast('Código de acceso institucional incorrecto (ingresá 983)', 'error');
-        codeInput?.focus();
-        return;
-      }
-
+      if (rawCode !== INSTITUTIONAL_ACCESS_CODE) { showToast('Código de acceso institucional incorrecto (ingresá 983)', 'error'); codeInput?.focus(); return; }
       const matchedDoc = resolveDocenteByEmail(rawEmail);
-      if (!matchedDoc) {
-        showToast('Ingresá un correo institucional válido (@vaneduc.edu.ar o @uai.edu.ar)', 'error');
-        emailInput?.focus();
-        return;
-      }
-
+      if (!matchedDoc) { showToast('Ingresá un correo institucional válido (@vaneduc.edu.ar o @uai.edu.ar)', 'error'); emailInput?.focus(); return; }
       applyAuthenticatedSession(matchedDoc, rawEmail);
-      const gate = document.getElementById('access-gate-screen');
-      if (gate) gate.classList.add('hidden');
+      document.getElementById('access-gate-screen')?.classList.add('hidden');
       showToast(`Bienvenido/a, ${matchedDoc.split(',')[0]}`);
     }
 
     function openLoginModal() {
-      const modal = document.getElementById('login-email-modal');
       const emailInp = document.getElementById('login-email-input');
       if (emailInp) emailInp.value = activeUserEmail || '';
-      modal?.classList.remove('hidden');
+      document.getElementById('login-email-modal')?.classList.remove('hidden');
     }
 
-    function closeLoginModal() {
-      document.getElementById('login-email-modal')?.classList.add('hidden');
-    }
+    function closeLoginModal() { document.getElementById('login-email-modal')?.classList.add('hidden'); }
 
     function loginWithEmail() {
       const rawEmail = (document.getElementById('login-email-input')?.value || '').trim().toLowerCase();
       const rawCode = (document.getElementById('login-code-input')?.value || '').trim();
-
-      if (rawCode !== INSTITUTIONAL_ACCESS_CODE) {
-        showToast('Código de acceso incorrecto', 'error');
-        return;
-      }
+      if (rawCode !== INSTITUTIONAL_ACCESS_CODE) { showToast('Código de acceso incorrecto', 'error'); return; }
       const matchedDoc = resolveDocenteByEmail(rawEmail);
-      if (!matchedDoc) {
-        showToast('Correo institucional no reconocido', 'error');
-        return;
-      }
-
-      applyAuthenticatedSession(matchedDoc, rawEmail);
-      closeLoginModal();
+      if (!matchedDoc) { showToast('Correo institucional no reconocido', 'error'); return; }
+      applyAuthenticatedSession(matchedDoc, rawEmail); closeLoginModal();
       document.getElementById('access-gate-screen')?.classList.add('hidden');
       showToast(`Sesión iniciada como ${matchedDoc.split(',')[0]}`);
     }
 
     function logoutSession() {
-      loggedTeacher = null;
-      activeUserEmail = '';
-      closeLoginModal();
-      const gate = document.getElementById('access-gate-screen');
-      if (gate) gate.classList.remove('hidden');
+      loggedTeacher = null; activeUserEmail = ''; navHistory = []; updateBackButtonUI();
+      closeLoginModal(); document.getElementById('access-gate-screen')?.classList.remove('hidden');
     }
 
     function applyAuthenticatedSession(matchedDoc, email) {
-      loggedTeacher = matchedDoc;
-      activeUserEmail = email;
-      baseUserRole = getUserRoleByEmail(email);
-      activeUserRole = baseUserRole;
+      loggedTeacher = matchedDoc; activeUserEmail = email;
+      baseUserRole = getUserRoleByEmail(email); activeUserRole = baseUserRole;
       selectedDocente = canViewAllSchool() ? 'ALL' : matchedDoc;
-      selectedCurso = '';
-      selectedEspacio = '';
-
+      selectedCurso = ''; selectedEspacio = ''; navHistory = []; updateBackButtonUI();
       const badgeEl = document.getElementById('header-user-badge');
       if (badgeEl) badgeEl.textContent = matchedDoc.split(',')[0];
-      applyRolePermissionsUI();
-      populateFilters();
-      renderClasePills();
-      renderCargaView();
-      renderRosterBadges();
-      if (!(window.__cloudBridge && window.__cloudBridge.ready) && getActiveGasUrl()) {
-        syncWithGoogleSheets('pull', false);
-        startRealtimeCloudPolling();
-      }
+      applyRolePermissionsUI(); populateFilters(); renderClasePills(); renderCargaView(); renderRosterBadges();
     }
 
     // ==================== UTILIDADES ====================
     function copyStringToClipboard(text) {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } catch (e) {}
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
     }
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const colors = {
-        success: 'bg-brand-900 text-white border-brand-600',
-        error: 'bg-rose-700 text-white border-rose-500',
-        warning: 'bg-amber-600 text-white border-amber-400',
-        info: 'bg-slate-800 text-white border-slate-600'
-      };
+      const colors = { success: 'bg-brand-900 text-white border-brand-600', error: 'bg-rose-700 text-white border-rose-500', warning: 'bg-amber-600 text-white border-amber-400', info: 'bg-slate-800 text-white border-slate-600' };
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center gap-2 transition ${colors[type] || colors.success}`;
       el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
     }
-
-    // ==================== INICIALIZACIÓN AL CARGAR ====================
-    let liveSyncIntervalId = null;
-
-    function startRealtimeCloudPolling() {
-      if (liveSyncIntervalId) clearInterval(liveSyncIntervalId);
-      liveSyncIntervalId = setInterval(() => {
-        if (document.hidden) return;
-        const activeTag = (document.activeElement && document.activeElement.tagName) || '';
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
-        if (!(window.__cloudBridge && window.__cloudBridge.ready) && getActiveGasUrl()) {
-          syncWithGoogleSheets('pull', true);
-        }
-      }, 4000);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !(window.__cloudBridge && window.__cloudBridge.ready) && getActiveGasUrl()) {
-        syncWithGoogleSheets('pull', true);
-      }
-    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      updateCloudSyncBadge('ok');
-      populateFilters();
-      renderClasePills();
-      renderCargaView();
-      if (!(window.__cloudBridge && window.__cloudBridge.ready) && getActiveGasUrl()) {
-        syncWithGoogleSheets('pull', true);
-        startRealtimeCloudPolling();
-      }
+      updateCloudSyncBadge('ok'); populateFilters(); renderClasePills(); renderCargaView();
     });
   </script>
 </body>
