@@ -341,7 +341,7 @@
         </button>
         <button onclick="switchTab('estadisticas')" id="tab-btn-estadisticas" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-brand-200 hover:text-white hover:border-brand-400 transition cursor-pointer">
           <i class="fa-solid fa-chart-pie"></i>
-          Estadísticas
+          Estadísticas y Ausencias
         </button>
         <button onclick="switchTab('aviso')" id="tab-btn-aviso" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-brand-200 hover:text-white hover:border-brand-400 transition cursor-pointer">
           <i class="fa-solid fa-bell"></i>
@@ -365,7 +365,7 @@
     <!-- ==================== VISTA 1: INICIO Y ESPACIO DE CURSO ==================== -->
     <section id="view-carga" class="space-y-5">
 
-      <!-- 1A. PANTALLA DE INICIO: SALUDO + TARJETAS DE CURSOS -->
+      <!-- 1A. PANTALLA DE INICIO: SALUDO + TARJETAS DE CURSOS (o Nivel 1 Institucional por Curso) -->
       <div id="home-courses-dashboard" class="space-y-5">
         <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
@@ -374,13 +374,13 @@
                 Período de Apoyo y Acompañamiento 2026/27
               </span>
               <h2 id="teacher-welcome-heading" class="font-display font-extrabold text-slate-900 text-xl sm:text-2xl tracking-tight">
-                ¡HOLA PROF.!
+                ¡HOLA!
               </h2>
               <p id="teacher-welcome-subtitle" class="text-xs sm:text-sm text-slate-500">
-                Estos son tus cursos. Seleccioná uno para ingresar o agregá un curso nuevo para comenzar.
+                Seleccioná un curso para ingresar o agregá un curso nuevo para comenzar.
               </p>
             </div>
-            <button type="button" onclick="openAddCourseModal()"
+            <button type="button" id="btn-home-add-course" onclick="openAddCourseModal()"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer shrink-0">
               <i class="fa-solid fa-folder-plus text-base"></i>
               <span>+ Agregar Curso</span>
@@ -391,7 +391,36 @@
         </div>
       </div>
 
-      <!-- 1B. ESPACIO DE TRABAJO EXCLUSIVO DEL CURSO SELECCIONADO -->
+      <!-- 1A-2. NIVEL 2 INSTITUCIONAL: MATERIAS / ESPACIOS CREADOS DENTRO DE UN CURSO (Dirección / Preceptores / DOE / Secretaría) -->
+      <div id="institutional-course-spaces-view" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="exitInstitutionalCourseFolder()"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Todos los Cursos</span>
+              </button>
+              <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white font-display font-extrabold text-base flex items-center justify-center shadow-xs" id="inst-folder-badge">
+                --
+              </div>
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700">Espacios generados en el curso</div>
+                <h2 id="inst-folder-title" class="font-display font-extrabold text-slate-900 text-base sm:text-lg">Curso</h2>
+              </div>
+            </div>
+            <button type="button" id="btn-inst-folder-add" onclick="openAddCourseModal(selectedInstitutionalCourseFolder)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-plus"></i>
+              <span>+ Agregar Espacio en este Curso</span>
+            </button>
+          </div>
+
+          <div id="inst-folder-spaces-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- 1B. ESPACIO DE TRABAJO EXCLUSIVO DEL CURSO/ESPACIO SELECCIONADO -->
       <div id="active-course-workspace" class="hidden space-y-4">
 
         <!-- Cabecera fija del curso activo -->
@@ -405,7 +434,7 @@
             </button>
             <button type="button" onclick="exitCourseToHome()"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition cursor-pointer shrink-0"
-              title="Ir al inicio donde están todos tus cursos">
+              title="Ir al inicio donde están todos los cursos">
               <i class="fa-solid fa-folder-tree"></i>
               <span>Mis Cursos</span>
             </button>
@@ -832,19 +861,38 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 4: ESTADÍSTICAS Y ALERTAS ==================== -->
+    <!-- ==================== VISTA 4: ESTADÍSTICAS Y CONTROL DIARIO DE AUSENCIAS ==================== -->
     <section id="view-estadisticas" class="hidden space-y-4">
       <div id="stats-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Control Diario de Ausencias (Para Preceptores, Ref. Preceptores, Dirección, DOE y Secretaría) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-user-clock text-rose-600"></i>
+              <span>Control Diario de Inasistencias y Aviso a Familias (WhatsApp / Colegium)</span>
+            </h3>
+            <p class="text-xs text-slate-500">Listado en tiempo real de estudiantes con ausencia registrada para notificar a las familias.</p>
+          </div>
+          <select id="stats-course-filter" onchange="renderStatsView()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-slate-50 text-slate-800">
+            <option value="ALL">Todos mis cursos</option>
+          </select>
+        </div>
+        <div id="stats-daily-absences-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
-          <h3 class="font-display font-bold text-slate-900 text-sm">Acreditación por Espacio Curricular</h3>
+          <h3 class="font-display font-bold text-slate-900 text-sm">Acreditación y Notas por Espacio Curricular</h3>
           <div id="stats-by-subject" class="space-y-3"></div>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
-          <h3 class="font-display font-bold text-slate-900 text-sm">Alertas de Inasistencias / Sin Avances</h3>
+          <h3 class="font-display font-bold text-slate-900 text-sm">Alertas Acumuladas (2 o más ausencias / sin avance)</h3>
           <div id="stats-alerts-list" class="space-y-2"></div>
         </div>
       </div>
+
       <div class="flex justify-start pt-1">
         <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
           <i class="fa-solid fa-arrow-left"></i> Volver
@@ -856,14 +904,14 @@
     <section id="view-sync" class="hidden space-y-4">
       <div id="sync-readonly-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 flex items-center gap-3 text-xs font-medium">
         <i class="fa-solid fa-lock text-amber-600 text-base"></i>
-        <span>Vista de solo lectura: la modificación de la nómina de alumnos por curso y correos institucionales está restringida exclusivamente a <strong>Modo Dirección</strong> (Bettiga, Cociglio, Soria, Torres) y <strong>Modo Ref. de Preceptores</strong> (Angelucci).</span>
+        <span>Vista de solo lectura: la modificación de la nómina de alumnos por curso y correos institucionales está restringida exclusivamente a <strong>Modo Dirección</strong> (Bettiga, Cociglio, Soria) y <strong>Modo Ref. de Preceptores</strong> (Angelucci).</span>
       </div>
 
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-slate-900 text-base">Nómina de Estudiantes por Curso (Base por Defecto 2026)</h3>
-            <p class="text-xs text-slate-500">Los cursos 1A a 5TT ya vienen precargados por defecto para todo el plantel. Solo Dirección y Ref. de Preceptores pueden actualizarla.</p>
+            <p class="text-xs text-slate-500">Los cursos 1A a 5TT ya vienen precargados por defecto para todo el plantel.</p>
           </div>
           <div id="roster-admin-actions" class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
@@ -927,7 +975,7 @@
             </div>
             <div>
               <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Dar Aviso Institucional</h2>
-              <p class="text-xs text-slate-500">Enviá una alerta rápida por correo institucional sobre inasistencias, falta de avances o seguimiento de un estudiante.</p>
+              <p class="text-xs text-slate-500">Enviá una alerta rápida por correo institucional a Dirección, Ref. de Preceptores o a un integrante del equipo de Preceptores.</p>
             </div>
           </div>
           <button type="button" onclick="goBackOneStep()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0">
@@ -944,7 +992,7 @@
                 <span class="font-display font-bold text-brand-900 text-sm">Dirección</span>
                 <i class="fa-solid fa-building-columns text-brand-600"></i>
               </div>
-              <p class="text-[11px] text-slate-600">Bettiga · Cociglio · Soria · Torres</p>
+              <p class="text-[11px] text-slate-600">Bettiga · Cociglio · Soria</p>
             </button>
 
             <button type="button" id="aviso-target-REF_PRECEPTORES" onclick="selectAvisoTarget('REF_PRECEPTORES')"
@@ -962,7 +1010,7 @@
                 <span class="font-display font-bold text-slate-900 text-sm">Preceptor</span>
                 <i class="fa-solid fa-clipboard-user text-slate-500"></i>
               </div>
-              <p class="text-[11px] text-slate-600">Equipo de Preceptoría</p>
+              <p class="text-[11px] text-slate-600">Elegir del equipo de Preceptores</p>
             </button>
           </div>
           <div id="aviso-preceptor-picker" class="hidden pt-1">
@@ -1119,7 +1167,7 @@
     </div>
   </div>
 
-  <!-- Modal Agregar Curso Nuevo (Con detección automática de Laboratorio / Espacio compartido existente) -->
+  <!-- Modal Agregar Curso Nuevo -->
   <div id="add-course-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
@@ -1141,7 +1189,6 @@
           </div>
         </div>
 
-        <!-- Alerta cuando el Laboratorio o Espacio compartido ya fue creado / asignado por otro colega -->
         <div id="modal-existing-space-alert" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-start gap-2.5">
             <i class="fa-solid fa-circle-info text-sky-600 text-base mt-0.5 shrink-0"></i>
@@ -1289,7 +1336,8 @@
       'ZÁRATE, NICOLÁS': 'nicolas.zarate@vaneduc.edu.ar'
     };
 
-    const DIRECCION_SURNAMES = ['BETTIGA', 'COCIGLIO', 'SORIA', 'TORRES'];
+    const DIRECCION_SURNAMES = ['BETTIGA', 'COCIGLIO', 'SORIA'];
+    const SECRETARIA_SURNAMES = ['TORRES'];
     const DOE_SURNAMES = ['PAOLUCCI', 'UGOLINI'];
     const REF_PRECEPTORES_SURNAMES = ['ANGELUCCI'];
     const PRECEPTOR_SURNAMES = ['CARULLO', 'CASTRO', 'CORREA', 'LUNA', 'DISTEFANO', 'DACRUZ'];
@@ -1310,6 +1358,7 @@
     function getUserRoleByEmail(email) {
       const localPart = normalizeAlpha(String(email || '').split('@')[0]);
       if (DIRECCION_SURNAMES.some(s => localPart.includes(s))) return 'DIRECCION';
+      if (SECRETARIA_SURNAMES.some(s => localPart.includes(s))) return 'SECRETARIA';
       if (DOE_SURNAMES.some(s => localPart.includes(s))) return 'DOE';
       if (REF_PRECEPTORES_SURNAMES.some(s => localPart.includes(s))) return 'REF_PRECEPTORES';
       if (PRECEPTOR_SURNAMES.some(s => localPart.includes(s))) return 'PRECEPTOR';
@@ -1318,6 +1367,7 @@
 
     function getRoleLabel(role) {
       if (role === 'DIRECCION') return 'Modo Dirección';
+      if (role === 'SECRETARIA') return 'Modo Secretaría';
       if (role === 'DOE') return 'Modo DOE';
       if (role === 'REF_PRECEPTORES') return 'Modo Ref. de Preceptores';
       if (role === 'PRECEPTOR') return 'Modo Preceptor';
@@ -1325,15 +1375,19 @@
     }
 
     function canViewAllSchool() {
-      return activeUserRole === 'DIRECCION' || activeUserRole === 'DOE' || activeUserRole === 'REF_PRECEPTORES' || activeUserRole === 'PRECEPTOR';
+      return activeUserRole === 'DIRECCION' || activeUserRole === 'SECRETARIA' || activeUserRole === 'DOE' || activeUserRole === 'REF_PRECEPTORES' || activeUserRole === 'PRECEPTOR';
+    }
+
+    function usesHierarchicalCourseView() {
+      return canViewAllSchool();
     }
 
     function canManageRosters() {
       return activeUserRole === 'DIRECCION' || activeUserRole === 'REF_PRECEPTORES';
     }
 
-    function isDoeOnlyRole() {
-      return activeUserRole === 'DOE';
+    function isAdvisoryReadOnlyRole() {
+      return activeUserRole === 'DOE' || activeUserRole === 'SECRETARIA';
     }
 
     function getAllowedCoursesForCurrentUser() {
@@ -1360,6 +1414,7 @@
         tab: currentTab,
         curso: selectedCurso,
         espacio: selectedEspacio,
+        instFolder: selectedInstitutionalCourseFolder,
         courseMode: courseViewMode,
         wizardStep: activeWizardStep,
         studentId: expandedStudentId,
@@ -1379,9 +1434,13 @@
 
     function goBackOneStep() {
       if (navHistory.length === 0) {
-        if (selectedCurso && !isDoeOnlyRole()) {
+        if (selectedCurso) {
           selectedCurso = '';
           selectedEspacio = '';
+          courseViewMode = selectedInstitutionalCourseFolder ? 'inst_folder' : 'home';
+          renderCargaView();
+        } else if (selectedInstitutionalCourseFolder) {
+          selectedInstitutionalCourseFolder = '';
           courseViewMode = 'home';
           renderCargaView();
         }
@@ -1392,13 +1451,14 @@
 
       selectedCurso = prev.curso || '';
       selectedEspacio = prev.espacio || '';
+      selectedInstitutionalCourseFolder = prev.instFolder || '';
       courseViewMode = prev.courseMode || 'home';
       activeWizardStep = prev.wizardStep || 1;
       expandedStudentId = prev.studentId || null;
       activeStudentPeriodTab = prev.studentPeriod || 'DIC';
       editingPlanesStudentId = null;
 
-      switchTab(prev.tab || (isDoeOnlyRole() ? 'alumno' : 'carga'), false);
+      switchTab(prev.tab || 'carga', false);
     }
 
     const DEFAULT_COURSE_ROSTERS = {
@@ -1538,7 +1598,8 @@
     let selectedDocente = 'ALL';
     let selectedCurso = '';
     let selectedEspacio = '';
-    let courseViewMode = 'home';
+    let selectedInstitutionalCourseFolder = '';
+    let courseViewMode = 'home'; // 'home' | 'inst_folder' | 'empty' | 'wizard' | 'overview'
     let activeWizardStep = 1;
     let wiz3DraftPlanes = { 1: [], 2: [], 3: [], 4: [] };
     let expandedStudentId = null;
@@ -1718,6 +1779,24 @@
       return Array.from(map.values()).sort((a, b) => a.curso.localeCompare(b.curso, 'es') || a.espacio.localeCompare(b.espacio, 'es'));
     }
 
+    function openInstitutionalCourseFolder(curso) {
+      pushNavState();
+      selectedInstitutionalCourseFolder = curso;
+      selectedCurso = '';
+      selectedEspacio = '';
+      courseViewMode = 'inst_folder';
+      renderCargaView();
+    }
+
+    function exitInstitutionalCourseFolder() {
+      pushNavState();
+      selectedInstitutionalCourseFolder = '';
+      selectedCurso = '';
+      selectedEspacio = '';
+      courseViewMode = 'home';
+      renderCargaView();
+    }
+
     function enterCourse(curso, espacio) {
       pushNavState();
       selectedCurso = curso;
@@ -1734,6 +1813,7 @@
       pushNavState();
       selectedCurso = '';
       selectedEspacio = '';
+      selectedInstitutionalCourseFolder = '';
       courseViewMode = 'home';
       expandedStudentId = null;
       editingPlanesStudentId = null;
@@ -1758,9 +1838,7 @@
     }
 
     function switchTab(tab, recordHistory = true) {
-      if (isDoeOnlyRole() && tab !== 'alumno' && tab !== 'estadisticas') {
-        tab = 'alumno';
-      } else if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) {
+      if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) {
         tab = 'carga';
       }
       if (recordHistory && currentTab !== tab) pushNavState();
@@ -1813,26 +1891,38 @@
       selectedDocente = document.getElementById('global-teacher-select')?.value || 'ALL';
       selectedCurso = '';
       selectedEspacio = '';
+      selectedInstitutionalCourseFolder = '';
       courseViewMode = 'home';
       renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       if (currentTab === 'estadisticas') renderStatsView();
     }
 
-    // ==================== RENDERIZACIÓN DE INICIO Y CURSO ACTIVO ====================
+    // ==================== RENDERIZACIÓN DE INICIO (2 NIVELES INSTITUCIONAL vs DOCENTE) ====================
     function renderCargaView() {
       const homeDash = document.getElementById('home-courses-dashboard');
+      const instFolderView = document.getElementById('institutional-course-spaces-view');
       const workspace = document.getElementById('active-course-workspace');
-      if (!homeDash || !workspace) return;
+      if (!homeDash || !workspace || !instFolderView) return;
+
+      if (courseViewMode === 'inst_folder' && selectedInstitutionalCourseFolder) {
+        homeDash.classList.add('hidden');
+        workspace.classList.add('hidden');
+        instFolderView.classList.remove('hidden');
+        renderInstitutionalCourseFolderView();
+        return;
+      }
 
       if (!selectedCurso || !selectedEspacio || courseViewMode === 'home') {
         homeDash.classList.remove('hidden');
+        instFolderView.classList.add('hidden');
         workspace.classList.add('hidden');
         renderHomeDashboard();
         return;
       }
 
       homeDash.classList.add('hidden');
+      instFolderView.classList.add('hidden');
       workspace.classList.remove('hidden');
       renderActiveCourseHeader();
 
@@ -1852,16 +1942,55 @@
       const heading = document.getElementById('teacher-welcome-heading');
       const subtitle = document.getElementById('teacher-welcome-subtitle');
       const grid = document.getElementById('mis-comisiones-grid');
+      const addBtn = document.getElementById('btn-home-add-course');
       if (!grid) return;
 
       const targetDoc = (selectedDocente && selectedDocente !== 'ALL') ? selectedDocente : loggedTeacher;
       const surname = targetDoc ? String(targetDoc).split(',')[0].trim() : '';
 
-      if (heading) heading.textContent = surname ? `¡HOLA PROF. ${surname}!` : '¡HOLA!';
+      if (heading) heading.textContent = surname ? `¡HOLA ${surname}!` : '¡HOLA!';
+      if (addBtn) addBtn.classList.toggle('hidden', isAdvisoryReadOnlyRole());
+
+      // Vista Jerárquica por Curso para Dirección, Preceptores, Ref. Preceptores, DOE y Secretaría (cuando Vista = ALL)
+      if (usesHierarchicalCourseView() && selectedDocente === 'ALL') {
+        if (subtitle) {
+          subtitle.textContent = `${getRoleLabel(activeUserRole)} · Seleccioná un curso para ver los espacios creados y sus docentes.`;
+        }
+        const allowedCourses = getAllowedCoursesForCurrentUser();
+        const allCoursesKeys = allowedCourses || Object.keys(COURSE_ROSTERS);
+        const visibleSpaces = getVisibleCoursesList();
+
+        grid.innerHTML = allCoursesKeys.map(cursoCode => {
+          const spacesInCurso = visibleSpaces.filter(s => s.curso === cursoCode);
+          const totalStudentsInCurso = spacesInCurso.reduce((acc, s) => acc + s.count, 0);
+          return `
+            <button type="button" onclick="openInstitutionalCourseFolder('${cursoCode}')"
+              class="group bg-slate-50 hover:bg-brand-50/70 border border-slate-200 hover:border-brand-400 rounded-2xl p-4 text-left transition cursor-pointer flex items-center justify-between gap-3 shadow-2xs">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-12 h-12 rounded-2xl ${spacesInCurso.length > 0 ? 'bg-brand-600 group-hover:bg-brand-700 text-white' : 'bg-slate-200 text-slate-600'} font-display font-extrabold text-base flex items-center justify-center shrink-0 shadow-xs transition">
+                  ${cursoCode}
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="font-display font-extrabold text-slate-900 text-sm">Curso ${cursoCode}</div>
+                  <div class="text-xs text-slate-500">
+                    ${spacesInCurso.length > 0
+                      ? `<strong class="text-brand-800">${spacesInCurso.length} espacio(s)</strong> · ${totalStudentsInCurso} registro(s)`
+                      : 'Sin espacios cargados aún'}
+                  </div>
+                </div>
+              </div>
+              <span class="w-8 h-8 rounded-xl bg-white border border-slate-200 group-hover:border-brand-300 text-slate-400 group-hover:text-brand-700 flex items-center justify-center text-xs shrink-0 transition">
+                <i class="fa-solid fa-chevron-right"></i>
+              </span>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      // Vista Directa de Mis Cursos para Modo Docente (o cuando Dirección filtra por un docente puntual)
       if (subtitle) {
-        subtitle.textContent = (selectedDocente === 'ALL' && canViewAllSchool())
-          ? `Vista institucional (${getRoleLabel(activeUserRole)}). Seleccioná un curso para ver su seguimiento.`
-          : 'Estos son tus cursos. Seleccioná uno para entrar o agregá un curso nuevo para comenzar.';
+        subtitle.textContent = 'Estos son tus cursos. Seleccioná uno para entrar o agregá un curso nuevo para comenzar.';
       }
 
       const courses = getVisibleCoursesList();
@@ -1911,6 +2040,60 @@
       }).join('');
     }
 
+    function renderInstitutionalCourseFolderView() {
+      const badge = document.getElementById('inst-folder-badge');
+      const title = document.getElementById('inst-folder-title');
+      const grid = document.getElementById('inst-folder-spaces-grid');
+      const addBtn = document.getElementById('btn-inst-folder-add');
+      if (!grid) return;
+
+      const cursoCode = selectedInstitutionalCourseFolder;
+      if (badge) badge.textContent = cursoCode;
+      if (title) title.textContent = `Curso ${cursoCode} · Materias y Espacios Generados`;
+      if (addBtn) addBtn.classList.toggle('hidden', isAdvisoryReadOnlyRole());
+
+      const spacesInCurso = getVisibleCoursesList().filter(s => s.curso === cursoCode);
+
+      if (spacesInCurso.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-10 px-5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-700">Todavía no hay materias ni espacios generados en ${cursoCode}</p>
+            <p class="text-xs text-slate-500">Cuando los docentes armen sus espacios en ${cursoCode} aparecerán aquí automáticamente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = spacesInCurso.map(item => {
+        const safeC = String(item.curso).replace(/'/g, "\\'");
+        const safeE = String(item.espacio).replace(/'/g, "\\'");
+        const docsArr = Array.from(item.docentes);
+        const docsLabel = docsArr.length > 0 ? docsArr.join(' / ') : 'Sin docente asignado';
+
+        return `
+          <div class="bg-slate-50/90 border border-slate-200 hover:border-brand-400 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-900 font-display font-extrabold text-xs">${item.curso}</span>
+                <h3 class="font-display font-extrabold text-slate-900 text-xs sm:text-sm truncate">${item.espacio}</h3>
+              </div>
+              <div class="text-xs text-slate-600 truncate">
+                <i class="fa-solid fa-chalkboard-user text-brand-600 mr-1"></i><strong>Docente(s):</strong> ${docsLabel}
+              </div>
+              <div class="text-[11px] text-slate-500">
+                ${item.count} estudiante${item.count !== 1 ? 's' : ''} en seguimiento
+              </div>
+            </div>
+            <button type="button" onclick="enterCourse('${safeC}', '${safeE}')"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+              <span>Ingresar</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderActiveCourseHeader() {
       const badge = document.getElementById('active-course-badge');
       const title = document.getElementById('active-course-title');
@@ -1937,23 +2120,17 @@
         if (!isNaN(notaNum) && notaNum >= 6 && notaNum <= 10) {
           const worked = String(enc.planTrabajado || '').trim();
           const mFull = worked.match(/^Plan\s+(\d+)\s+Completo$/i);
-          if (mFull) {
-            approved.add(`P${mFull[1]}_COMPLETO`);
-          }
+          if (mFull) approved.add(`P${mFull[1]}_COMPLETO`);
           const mItem = worked.match(/^Plan\s+(\d+)\s*-\s*Ítem\s+(\d+)/i);
-          if (mItem) {
-            approved.add(`P${mItem[1]}_${mItem[2]}`);
-          }
+          if (mItem) approved.add(`P${mItem[1]}_${mItem[2]}`);
         }
       });
 
-      // Si aprobó la materia en el cierre de Diciembre o Febrero (nota 6-10), todo lo adeudado queda aprobado
       const dNum = Number(rec.cierreDic);
       const fNum = Number(rec.cierreFeb);
       if ((!isNaN(dNum) && dNum >= 6 && dNum <= 10) || (!isNaN(fNum) && fNum >= 6 && fNum <= 10)) {
         approved.add('ALL_APPROVED');
       }
-
       return approved;
     }
 
@@ -1968,23 +2145,15 @@
         const arr = pp[p] || [];
         const refItems = (spacePlanes[p] && spacePlanes[p].items) || [];
         if (arr.includes('COMPLETO')) {
-          const isOk = allApproved || approvedSet.has(`P${p}_COMPLETO`);
-          result.push({
-            label: `Plan ${p}: Completo`,
-            approved: isOk
-          });
+          result.push({ label: `Plan ${p}: Completo`, approved: allApproved || approvedSet.has(`P${p}_COMPLETO`) });
         } else {
           arr.forEach(numStr => {
             const isOk = allApproved || approvedSet.has(`P${p}_COMPLETO`) || approvedSet.has(`P${p}_${numStr}`);
             const itemTxt = refItems[Number(numStr) - 1];
-            result.push({
-              label: itemTxt ? `P${p} · ${numStr}. ${itemTxt}` : `Plan ${p} · Ítem ${numStr}`,
-              approved: isOk
-            });
+            result.push({ label: itemTxt ? `P${p} · ${numStr}. ${itemTxt}` : `Plan ${p} · Ítem ${numStr}`, approved: isOk });
           });
         }
       });
-
       return result;
     }
 
@@ -2049,14 +2218,9 @@
       if (sel) {
         sel.innerHTML = `<option value="">-- Elegir estudiante (${roster.length} disponibles) --</option>` +
           roster.map(st => `<option value="${st.replace(/"/g, '&quot;')}">${st}</option>`).join('');
-        if (prevSelectedStudent && roster.includes(prevSelectedStudent)) {
-          sel.value = prevSelectedStudent;
-        }
+        if (prevSelectedStudent && roster.includes(prevSelectedStudent)) sel.value = prevSelectedStudent;
       }
-
-      if (customInp && prevCustomStudent) {
-        customInp.value = prevCustomStudent;
-      }
+      if (customInp && prevCustomStudent) customInp.value = prevCustomStudent;
 
       const spacePlanes = getSpacePlanes(selectedCurso, selectedEspacio);
       if (picker) {
@@ -2108,26 +2272,24 @@
         if (existingRecords.length === 0) {
           addedListEl.innerHTML = `<div class="p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Aún no agregaste estudiantes en este curso.</div>`;
         } else {
-          addedListEl.innerHTML = existingRecords.map((rec, idx) => {
-            return `
-              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
-                <div class="min-w-0 space-y-1.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="font-display font-bold text-slate-900 text-xs sm:text-sm truncate">${rec.estudiante}</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5 pl-8">
-                    <span class="text-xs font-bold text-slate-700 mr-1">Adeuda:</span>
-                    ${renderStudentContentPillsHtml(rec)}
-                  </div>
+          addedListEl.innerHTML = existingRecords.map((rec, idx) => `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <span class="font-display font-bold text-slate-900 text-xs sm:text-sm truncate">${rec.estudiante}</span>
                 </div>
-                <button type="button" onclick="confirmRemoveStudent('${rec.id}')" title="Quitar estudiante"
-                  class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 flex items-center justify-center text-xs cursor-pointer shrink-0">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5 pl-8">
+                  <span class="text-xs font-bold text-slate-700 mr-1">Adeuda:</span>
+                  ${renderStudentContentPillsHtml(rec)}
+                </div>
               </div>
-            `;
-          }).join('');
+              <button type="button" onclick="confirmRemoveStudent('${rec.id}')" title="Quitar estudiante"
+                class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 flex items-center justify-center text-xs cursor-pointer shrink-0">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          `).join('');
         }
       }
     }
@@ -2140,9 +2302,7 @@
     function onWiz3CustomStudentInput() {
       const sel = document.getElementById('wiz3-student-select');
       const customInp = document.getElementById('wiz3-custom-student');
-      if (customInp && customInp.value.trim() && sel) {
-        sel.value = '';
-      }
+      if (customInp && customInp.value.trim() && sel) sel.value = '';
     }
 
     function toggleWiz3DraftComplete(planNum) {
@@ -2355,7 +2515,6 @@
                 </div>
               </div>
 
-              <!-- Asistencia -->
               <div class="grid grid-cols-3 gap-1.5">
                 ${['Presente', 'Ausente', 'Justificado'].map(st => `
                   <button type="button" onclick="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'asistencia', '${st}')"
@@ -2369,7 +2528,6 @@
                 `).join('')}
               </div>
 
-              <!-- Trabajo -->
               <div class="grid grid-cols-3 gap-1.5">
                 ${['Con avance', 'Logrado', 'Sin avance'].map(av => `
                   <button type="button" onclick="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'avance', '${av}')"
@@ -2381,7 +2539,6 @@
                 `).join('')}
               </div>
 
-              <!-- Contenido trabajado + Nota del día (6-10 pone el contenido en verde) -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'planTrabajado', this.value)"
                   class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
@@ -2396,7 +2553,6 @@
                 </select>
               </div>
 
-              <!-- Observación del día (ej. Rindió examen / coloquio) -->
               <div>
                 <input type="text" value="${(enc.obs || '').replace(/"/g, '&quot;')}"
                   onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'obs', this.value)"
@@ -2404,7 +2560,6 @@
                   class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-brand-500 focus:outline-none">
               </div>
 
-              <!-- Botón Guardar directo debajo de cada clase -->
               <div class="pt-0.5 flex justify-end">
                 <button type="button" onclick="saveSingleClassCard('${rec.id}', '${inst}', ${cNum})"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
@@ -2422,7 +2577,6 @@
 
         return `
           <div id="student-card-${rec.id}" class="rounded-2xl border ${isExpanded ? 'border-brand-500 ring-2 ring-brand-500/15 bg-slate-50/40' : 'border-slate-200 bg-white'} overflow-hidden transition">
-            <!-- Fila compacta del estudiante (muestra planes en rojo = adeuda y en verde = aprobado) -->
             <div onclick="toggleExpandStudent('${rec.id}')" class="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50">
               <div class="flex items-start gap-3 min-w-0 flex-1">
                 <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
@@ -3026,7 +3180,8 @@
         });
       }
 
-      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home';
+      selectedCurso = ''; selectedEspacio = '';
+      courseViewMode = selectedInstitutionalCourseFolder ? 'inst_folder' : 'home';
       saveState(); renderCargaView();
       showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado por completo`, 'info');
     }
@@ -3034,7 +3189,7 @@
     // ==================== MODAL AGREGAR CURSO NUEVO Y DETECCIÓN DE COMPARTIDOS ====================
     let pendingExistingSharedCourse = null;
 
-    function openAddCourseModal() {
+    function openAddCourseModal(preselectedCurso = null) {
       const modal = document.getElementById('add-course-modal');
       const cursoSel = document.getElementById('modal-curso');
       const docSel = document.getElementById('modal-docente');
@@ -3043,7 +3198,9 @@
 
       const allowedCourses = getAllowedCoursesForCurrentUser();
       const cursos = allowedCourses || Object.keys(COURSE_ROSTERS);
-      if (cursoSel) cursoSel.innerHTML = cursos.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (cursoSel) {
+        cursoSel.innerHTML = cursos.map(c => `<option value="${c}" ${c === preselectedCurso ? 'selected' : ''}>${c}</option>`).join('');
+      }
 
       if (docSel) {
         if (!canViewAllSchool() && loggedTeacher) {
@@ -3115,7 +3272,6 @@
       const { curso, espacio } = pendingExistingSharedCourse;
       const key = getSpaceKey(curso, espacio);
 
-      // Si el docente actual aún no figuraba en la lista de docentes del espacio, lo sumamos automáticamente para que le quede en Mis Cursos
       if (loggedTeacher) {
         if (!appState.courseConfigs) appState.courseConfigs = {};
         if (!appState.courseConfigs[key]) {
@@ -3564,44 +3720,127 @@
 
     function printStudentLegajo() { window.print(); }
 
+    // ==================== ESTADÍSTICAS Y CONTROL DIARIO DE AUSENCIAS ====================
+    function copySingleAbsenceFamilyNotice(studentName, curso, espacio, instLabel, claseNum, fechaTxt) {
+      const msg = [
+        `Colegio E. Echeverría — Aviso de Inasistencia (Período de Apoyo 2026/27)`,
+        `Estimada familia: informamos que ${studentName} (${curso}) registró inasistencia en ${espacio} — ${instLabel}, Clase ${claseNum}${fechaTxt ? ` (${fechaTxt})` : ''}.`,
+        `Agradecemos su acompañamiento para la continuidad en las próximas instancias.`
+      ].join('\n');
+      copyStringToClipboard(msg);
+      showToast(`Aviso de inasistencia de ${studentName.split(',')[0]} copiado para WhatsApp / Colegium`);
+    }
+
     function renderStatsView() {
       const kpiGrid = document.getElementById('stats-kpi-grid');
       const bySubject = document.getElementById('stats-by-subject');
       const alertsList = document.getElementById('stats-alerts-list');
+      const dailyAbsencesEl = document.getElementById('stats-daily-absences-list');
+      const courseFilterSel = document.getElementById('stats-course-filter');
       if (!kpiGrid || !bySubject || !alertsList) return;
 
       const allowed = getAllowedCoursesForCurrentUser();
-      const recs = appState.records.filter(r => {
+      const baseRecs = appState.records.filter(r => {
         if (allowed && !allowed.includes(r.curso)) return false;
         if (selectedDocente && selectedDocente !== 'ALL' && !isDocenteAssignedToRecord(r, selectedDocente)) return false;
         return true;
       });
+
+      const currentCourseFilter = courseFilterSel ? courseFilterSel.value : 'ALL';
+      if (courseFilterSel) {
+        const availableCourses = [...new Set(baseRecs.map(r => r.curso))].sort();
+        courseFilterSel.innerHTML = `<option value="ALL" ${currentCourseFilter === 'ALL' ? 'selected' : ''}>Todos los cursos (${availableCourses.length})</option>` +
+          availableCourses.map(c => `<option value="${c}" ${currentCourseFilter === c ? 'selected' : ''}>Curso ${c}</option>`).join('');
+      }
+
+      const recs = currentCourseFilter && currentCourseFilter !== 'ALL'
+        ? baseRecs.filter(r => r.curso === currentCourseFilter)
+        : baseRecs;
 
       const total = recs.length;
       const finalizados = recs.filter(r => (r.califDefinitiva || '').startsWith('Finalizado')).length;
       const enFebrero = recs.filter(r => r.cierreDic === 'EP' && !(r.califDefinitiva || '').startsWith('Finalizado') && !(r.califDefinitiva || '').startsWith('ADEUDA')).length;
       const adeudan = recs.filter(r => (r.califDefinitiva || '').startsWith('ADEUDA')).length;
 
+      let totalPresentes = 0;
+      let totalAusentes = 0;
+      const dailyAbsences = [];
+
+      recs.forEach(r => {
+        ['DIC', 'FEB'].forEach(inst => {
+          const instName = inst === 'DIC' ? 'Diciembre' : 'Febrero';
+          [1, 2, 3, 4, 5, 6].forEach(c => {
+            const it = r.encuentros?.[`${inst}_${c}`];
+            if (!it || !it.asistencia) return;
+            if (it.asistencia === 'Presente') totalPresentes++;
+            if (it.asistencia === 'Ausente') {
+              totalAusentes++;
+              const fIso = getClaseFecha(inst, c, r.curso, r.espacio);
+              dailyAbsences.push({
+                recId: r.id,
+                estudiante: r.estudiante,
+                curso: r.curso,
+                espacio: r.espacio,
+                instLabel: instName,
+                claseNum: c,
+                fechaIso: fIso || '',
+                fechaShort: fIso ? formatShortDate(fIso) : 'Sin fecha'
+              });
+            }
+          });
+        });
+      });
+
+      const pctPres = (totalPresentes + totalAusentes) > 0 ? Math.round((totalPresentes / (totalPresentes + totalAusentes)) * 100) : 0;
+
       kpiGrid.innerHTML = [
-        { label: 'Total Inscriptos PAA', val: total, color: 'text-brand-800 bg-brand-50 border-brand-200' },
-        { label: 'Finalizados (6 a 10)', val: finalizados, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
+        { label: `Asistencia (${pctPres}% · ${totalAusentes} aus.)`, val: `${totalPresentes} P`, color: 'text-sky-800 bg-sky-50 border-sky-200' },
+        { label: 'Finalizados (Notas 6 a 10)', val: finalizados, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
         { label: 'Pasan a Febrero (EP Dic)', val: enFebrero, color: 'text-amber-800 bg-amber-50 border-amber-200' },
         { label: 'Adeudan (Definitiva)', val: adeudan, color: 'text-rose-800 bg-rose-50 border-rose-200' }
       ].map(k => `<div class="rounded-2xl p-4 border ${k.color}"><div class="text-2xl font-display font-extrabold">${k.val}</div><div class="text-xs font-semibold opacity-80">${k.label}</div></div>`).join('');
+
+      // Lista diaria de ausencias para aviso por WhatsApp / Colegium
+      if (dailyAbsencesEl) {
+        dailyAbsences.sort((a, b) => (b.fechaIso || '').localeCompare(a.fechaIso || '') || a.curso.localeCompare(b.curso) || a.estudiante.localeCompare(b.estudiante, 'es'));
+        dailyAbsencesEl.innerHTML = dailyAbsences.map(ab => `
+          <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-rose-950">${ab.estudiante} <span class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-800 text-[10px] font-extrabold ml-1">${ab.curso}</span></div>
+              <div class="text-rose-800">${ab.espacio} · ${ab.instLabel} Clase ${ab.claseNum} (${ab.fechaShort})</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copySingleAbsenceFamilyNotice('${ab.estudiante.replace(/'/g, "\\'")}', '${ab.curso}', '${ab.espacio.replace(/'/g, "\\'")}', '${ab.instLabel}', ${ab.claseNum}, '${ab.fechaShort}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-2xs cursor-pointer"
+                title="Copiar mensaje listo para WhatsApp o Colegium">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Aviso Familia (WA / Colegium)</span>
+              </button>
+              <button type="button" onclick="openQuickAvisoForStudent('${ab.recId}')"
+                class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer"
+                title="Enviar aviso institucional interno">
+                Dar Aviso
+              </button>
+            </div>
+          </div>
+        `).join('') || `<p class="text-xs text-slate-400 py-3">No se registran ausencias cargadas en los cursos seleccionados.</p>`;
+      }
 
       const subjects = [...new Set(recs.map(r => r.espacio))];
       bySubject.innerHTML = subjects.map(sub => {
         const subRecs = recs.filter(r => r.espacio === sub);
         const subOk = subRecs.filter(r => (r.califDefinitiva || '').startsWith('Finalizado')).length;
+        const notasObt = subRecs.map(r => Number(r.cierreFeb) || Number(r.cierreDic)).filter(n => !isNaN(n) && n >= 6);
+        const prom = notasObt.length ? (notasObt.reduce((a, b) => a + b, 0) / notasObt.length).toFixed(1) : '-';
         const pct = subRecs.length ? Math.round((subOk / subRecs.length) * 100) : 0;
-        return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span class="truncate pr-2">${sub}</span><span>${subOk}/${subRecs.length} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div></div>`;
+        return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span class="truncate pr-2">${sub}</span><span>${subOk}/${subRecs.length} aprob. (${pct}%) · Prom: ${prom}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div></div>`;
       }).join('') || `<p class="text-xs text-slate-400">Sin datos cargados aún.</p>`;
 
       const alerts = recs.filter(r => {
         const encVals = Object.values(r.encuentros || {});
         return encVals.filter(e => e.asistencia === 'Ausente').length >= 2 || encVals.filter(e => e.avance === 'Sin avance').length >= 2;
       });
-      alertsList.innerHTML = alerts.map(r => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-rose-900">${r.estudiante} (${r.curso})</div><div class="text-rose-700">${r.espacio} · Requiere seguimiento</div></div>${!isDoeOnlyRole() ? `<button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Dar Aviso</button>` : `<button type="button" onclick="selectedLegajoCourseFilter='${r.curso}';selectedStudentProfile='${r.estudiante.replace(/'/g, "\\'")}';switchTab('alumno')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Ver Legajo</button>`}</div>`).join('') || `<p class="text-xs text-slate-400">No se registran alertas críticas de inasistencias.</p>`;
+      alertsList.innerHTML = alerts.map(r => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-amber-950">${r.estudiante} (${r.curso})</div><div class="text-amber-800">${r.espacio} · Requiere seguimiento</div></div><div class="flex items-center gap-1.5"><button type="button" onclick="selectedLegajoCourseFilter='${r.curso}';selectedStudentProfile='${r.estudiante.replace(/'/g, "\\'")}';switchTab('alumno')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer">Legajo</button><button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold cursor-pointer">Dar Aviso</button></div></div>`).join('') || `<p class="text-xs text-slate-400">No se registran alertas acumuladas.</p>`;
     }
 
     let currentAvisoTarget = 'DIRECCION';
@@ -3663,7 +3902,7 @@
 
     function updateAvisoPreview() {
       let emails = [];
-      if (currentAvisoTarget === 'DIRECCION') emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar', 'mauricio.torres@vaneduc.edu.ar'];
+      if (currentAvisoTarget === 'DIRECCION') emails = ['nicolasmartin.bettiga@vaneduc.edu.ar', 'melina.cociglio@vaneduc.edu.ar', 'mirnanatalia.soria@vaneduc.edu.ar'];
       else if (currentAvisoTarget === 'REF_PRECEPTORES') emails = ['alejandro.angelucci@vaneduc.edu.ar'];
       else { const chosen = document.getElementById('aviso-preceptor-select')?.value; if (chosen) emails = [chosen]; }
 
@@ -3673,7 +3912,7 @@
       const [c, e] = cursoVal ? cursoVal.split('__') : ['', ''];
 
       const subject = `Aviso PAA 26/27 CEE${c ? ` - ${c} (${e})` : ''}${stVal ? ` - ${stVal}` : ''}`;
-      const body = [`Estimados/as,`, ``, `Se envía el siguiente aviso desde el Sistema de Seguimiento PAA 2026/27 - Colegio E. Echeverría:`, c ? `• Curso / Espacio: ${c} - ${e}` : '', stVal ? `• Estudiante: ${stVal}` : '', `• Docente / Remitente: ${getActiveSignerName()} (${activeUserEmail})`, ``, `Detalle:`, msgVal || '(Completar detalle del aviso)'].filter(Boolean).join('\n');
+      const body = [`Estimados/as,`, ``, `Se envía el siguiente aviso desde el Sistema de Seguimiento PAA 2026/27 - Colegio E. Echeverría:`, c ? `• Curso / Espacio: ${c} - ${e}` : '', stVal ? `• Estudiante: ${stVal}` : '', `• Remitente: ${getActiveSignerName()} (${activeUserEmail})`, ``, `Detalle:`, msgVal || '(Completar detalle del aviso)'].filter(Boolean).join('\n');
 
       const destEl = document.getElementById('aviso-destinatarios-preview');
       const subjEl = document.getElementById('aviso-asunto-preview');
@@ -3851,7 +4090,7 @@
       if (baseUserRole !== 'DIRECCION') return;
       activeUserRole = targetMode === 'DOCENTE' ? 'DOCENTE' : 'DIRECCION';
       selectedDocente = activeUserRole === 'DOCENTE' && loggedTeacher ? loggedTeacher : 'ALL';
-      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home'; navHistory = []; updateBackButtonUI();
+      selectedCurso = ''; selectedEspacio = ''; selectedInstitutionalCourseFolder = ''; courseViewMode = 'home'; navHistory = []; updateBackButtonUI();
       applyRolePermissionsUI(); populateGlobalTeacherFilter(); renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
       if (currentTab === 'estadisticas') renderStatsView();
@@ -3899,34 +4138,31 @@
         }
       }
 
-      const isDoe = isDoeOnlyRole();
       const showMacro = canViewAllSchool();
 
       if (teacherFilterBox) {
-        teacherFilterBox.classList.toggle('hidden', !showMacro || isDoe);
-        teacherFilterBox.classList.toggle('md:flex', showMacro && !isDoe);
+        teacherFilterBox.classList.toggle('hidden', !showMacro);
+        teacherFilterBox.classList.toggle('md:flex', showMacro);
       }
 
-      if (tabCarga) tabCarga.classList.toggle('hidden', isDoe);
-      if (tabPlanilla) tabPlanilla.classList.toggle('hidden', isDoe);
-      if (tabAviso) tabAviso.classList.toggle('hidden', isDoe);
+      if (tabCarga) tabCarga.classList.remove('hidden');
+      if (tabPlanilla) tabPlanilla.classList.remove('hidden');
       if (tabStats) tabStats.classList.remove('hidden');
+      if (tabAviso) tabAviso.classList.remove('hidden');
       if (tabAlumno) tabAlumno.classList.toggle('hidden', !showMacro);
-      if (tabSync) tabSync.classList.toggle('hidden', !showMacro || isDoe);
+      if (tabSync) tabSync.classList.toggle('hidden', !showMacro);
 
-      if (mobCarga) mobCarga.classList.toggle('hidden', isDoe);
-      if (mobPlanilla) mobPlanilla.classList.toggle('hidden', isDoe);
-      if (mobAviso) mobAviso.classList.toggle('hidden', isDoe);
+      if (mobCarga) mobCarga.classList.remove('hidden');
+      if (mobPlanilla) mobPlanilla.classList.remove('hidden');
       if (mobStats) mobStats.classList.remove('hidden');
+      if (mobAviso) mobAviso.classList.remove('hidden');
       if (mobAlumno) mobAlumno.classList.toggle('hidden', !showMacro);
-      if (mobSync) mobSync.classList.toggle('hidden', !showMacro || isDoe);
+      if (mobSync) mobSync.classList.toggle('hidden', !showMacro);
 
       if (mobNav) {
-        mobNav.className = isDoe
-          ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-2 h-16 z-30'
-          : showMacro
-            ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 h-16 z-30'
-            : 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 h-16 z-30';
+        mobNav.className = showMacro
+          ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 h-16 z-30'
+          : 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 h-16 z-30';
       }
 
       const isAdminRoster = canManageRosters();
@@ -3941,19 +4177,14 @@
       loggedTeacher = matchedDoc; activeUserEmail = email;
       baseUserRole = getUserRoleByEmail(email); activeUserRole = baseUserRole;
       selectedDocente = canViewAllSchool() ? 'ALL' : matchedDoc;
-      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home';
+      selectedCurso = ''; selectedEspacio = ''; selectedInstitutionalCourseFolder = ''; courseViewMode = 'home';
       navHistory = []; updateBackButtonUI();
 
       const badgeEl = document.getElementById('header-user-badge');
       if (badgeEl) badgeEl.textContent = matchedDoc.split(',')[0];
       applyRolePermissionsUI();
       populateGlobalTeacherFilter();
-
-      if (isDoeOnlyRole()) {
-        switchTab('alumno', false);
-      } else {
-        switchTab('carga', false);
-      }
+      switchTab('carga', false);
       renderRosterBadges();
     }
 
