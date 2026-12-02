@@ -74,13 +74,20 @@
             if (!recordId) return;
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'paa_records', recordId));
           },
-          async saveMeta(planes, fechasClases, courseConfigs) {
+      async saveMeta(planes, fechasClases, courseConfigs) {
+            const cleanObj = (obj) => {
+              const out = {};
+              Object.entries(obj || {}).forEach(([k, v]) => {
+                if (v !== null && v !== undefined) out[k] = JSON.parse(JSON.stringify(v));
+              });
+              return out;
+            };
             await setDoc(metaDoc, {
-              planes: JSON.parse(JSON.stringify(planes || {})),
-              fechasClases: JSON.parse(JSON.stringify(fechasClases || {})),
-              courseConfigs: JSON.parse(JSON.stringify(courseConfigs || {})),
+              planes: cleanObj(planes),
+              fechasClases: cleanObj(fechasClases),
+              courseConfigs: cleanObj(courseConfigs),
               updatedAt: Date.now()
-            }, { merge: true });
+            });
           },
           async saveRosters(rosters, docentesEmails) {
             await setDoc(rostersDoc, {
@@ -2840,7 +2847,7 @@
 
     function cancelDeleteCurrentCourse() { document.getElementById('confirm-delete-course-banner')?.classList.add('hidden'); }
 
-    function confirmDeleteCurrentCourse() {
+   function confirmDeleteCurrentCourse() {
       if (!selectedCurso || !selectedEspacio) return;
       const targetCurso = selectedCurso;
       const targetEspacio = selectedEspacio;
@@ -2853,12 +2860,22 @@
         }
       });
       appState.records = appState.records.filter(r => !(r.curso === targetCurso && r.espacio === targetEspacio));
+
       if (appState.planes) delete appState.planes[key];
       if (appState.courseConfigs) delete appState.courseConfigs[key];
+      if (appState.fechasClases) {
+        Object.keys(appState.fechasClases).forEach(fKey => {
+          if (fKey.startsWith(`${key}__`)) delete appState.fechasClases[fKey];
+        });
+      }
 
-      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home';
-      saveState(); renderCargaView();
-      showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado`, 'info');
+      selectedCurso = '';
+      selectedEspacio = '';
+      courseViewMode = 'home';
+
+      saveState();
+      renderCargaView();
+      showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado por completo`, 'info');
     }
 
     // ==================== MODAL AGREGAR CURSO NUEVO ====================
