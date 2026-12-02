@@ -74,7 +74,7 @@
             if (!recordId) return;
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'paa_records', recordId));
           },
-      async saveMeta(planes, fechasClases, courseConfigs) {
+          async saveMeta(planes, fechasClases, courseConfigs) {
             const cleanObj = (obj) => {
               const out = {};
               Object.entries(obj || {}).forEach(([k, v]) => {
@@ -111,9 +111,6 @@
         }, (err) => {
           console.error("Error Firestore records:", err.code, err.message);
           if (typeof window.updateCloudSyncBadge === 'function') window.updateCloudSyncBadge('error');
-          if (typeof window.showToast === 'function') {
-            window.showToast(`Error Firebase (${err.code}): revisá reglas o Auth Anónimo`, 'error');
-          }
         });
 
         onSnapshot(metaDoc, (snap) => {
@@ -134,9 +131,6 @@
       } catch (e) {
         console.error("Fallo crítico inicializando Firebase:", e.code, e.message);
         if (typeof window.updateCloudSyncBadge === 'function') window.updateCloudSyncBadge('error');
-        if (typeof window.showToast === 'function') {
-          window.showToast(`No conectó Firebase: ${e.code || e.message}`, 'error');
-        }
       }
     })();
   </script>
@@ -500,7 +494,7 @@
           </div>
         </div>
 
-        <!-- MODO A: BIENVENIDA CURSO VACÍO ("¡Arranquemos a armar el curso en 3 PASOS!") -->
+        <!-- MODO A: BIENVENIDA CURSO VACÍO -->
         <div id="course-empty-welcome" class="hidden bg-white rounded-3xl p-7 sm:p-10 border border-slate-200 shadow-xs text-center space-y-5">
           <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 border border-brand-200 flex items-center justify-center text-2xl mx-auto">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -611,7 +605,7 @@
               <h3 class="font-display font-extrabold text-slate-900 text-base sm:text-lg">
                 Cargá tus estudiantes y lo que adeudan
               </h3>
-              <p class="text-xs text-slate-500">Elegí el estudiante del desplegable, marcá los Planes/Ítems que adeuda y agregalo a la lista.</p>
+              <p class="text-xs text-slate-500">Elegí el estudiante del desplegable, marcá los Planes/Ítems que adeuda (en rojo) y agregalo. Luego, a medida que apruebe con 6 a 10 en clase, pasarán automáticamente a verde.</p>
             </div>
 
             <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200 space-y-4">
@@ -624,15 +618,21 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">O escribí Apellido y Nombre manualmente</label>
-                 <input type="text" id="wiz3-custom-student" oninput="onWiz3CustomStudentInput()" placeholder="Ej.: PÉREZ, JUAN IGNACIO"
+                  <input type="text" id="wiz3-custom-student" oninput="onWiz3CustomStudentInput()" placeholder="Ej.: PÉREZ, JUAN IGNACIO"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
                 </div>
               </div>
 
               <div class="space-y-2">
-                <label class="block text-xs font-bold text-brand-900 uppercase tracking-wide">
-                  <i class="fa-solid fa-list-check mr-1"></i>Seleccioná el Plan / Contenido que adeuda:
-                </label>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-xs font-bold text-brand-900 uppercase tracking-wide">
+                    <i class="fa-solid fa-list-check mr-1"></i>Seleccioná el Plan / Contenido que adeuda:
+                  </label>
+                  <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">Rojo = Adeuda</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Verde = Aprobado (6-10)</span>
+                  </div>
+                </div>
                 <div id="wiz3-planes-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
               </div>
 
@@ -722,7 +722,13 @@
               </div>
             </div>
 
-            <p class="text-xs text-slate-500">Hacé clic en un estudiante para abrir su recorrido por clase (con fecha), asistencia, trabajo, nota opcional y cierres.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Hacé clic en un estudiante para abrir su recorrido por clase, cargar observaciones y evaluar contenidos.</span>
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">Rojo: Pendiente</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Verde: Aprobado (6-10)</span>
+              </div>
+            </div>
 
             <div id="students-cards-container" class="space-y-2.5"></div>
 
@@ -779,7 +785,7 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: LEGAJO POR ESTUDIANTE (DIRECCIÓN / DOE / PRECEPTORES) ==================== -->
+    <!-- ==================== VISTA 3: LEGAJO POR ESTUDIANTE ==================== -->
     <section id="view-alumno" class="hidden space-y-4">
       <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1113,7 +1119,7 @@
     </div>
   </div>
 
-  <!-- Modal Agregar Curso Nuevo -->
+  <!-- Modal Agregar Curso Nuevo (Con detección automática de Laboratorio / Espacio compartido existente) -->
   <div id="add-course-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
@@ -1131,9 +1137,28 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Espacio / Materia</label>
-            <select id="modal-espacio" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-slate-50 focus:border-brand-500 focus:bg-white focus:outline-none"></select>
+            <select id="modal-espacio" onchange="checkExistingSharedSpaceInModal()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-slate-50 focus:border-brand-500 focus:bg-white focus:outline-none"></select>
           </div>
         </div>
+
+        <!-- Alerta cuando el Laboratorio o Espacio compartido ya fue creado / asignado por otro colega -->
+        <div id="modal-existing-space-alert" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-sky-600 text-base mt-0.5 shrink-0"></i>
+            <div class="text-xs text-sky-950 space-y-1">
+              <p id="modal-existing-space-msg" class="font-bold leading-snug"></p>
+              <p class="text-[11px] text-sky-800">Podés ingresar directamente para verlo, sumarte al equipo y editar lo que necesites sin duplicar el curso.</p>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="openExistingSharedCourseFromModal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-eye"></i>
+              <span>Ver Curso</span>
+            </button>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Docente titular</label>
           <select id="modal-docente" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-slate-50 focus:border-brand-500 focus:bg-white focus:outline-none"></select>
@@ -1160,7 +1185,7 @@
 
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
         <button onclick="closeAddCourseModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition cursor-pointer">Cancelar</button>
-        <button onclick="confirmCreateCourseAndEnter()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5">
+        <button id="modal-create-course-btn" onclick="confirmCreateCourseAndEnter()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5">
           <span>Crear y Entrar al Curso</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -1205,7 +1230,7 @@
       'CABRERA, DÉBORA INÉS', 'CANALE, NICOLÁS JOSÉ', 'CARMONA PIRO, JUAN PABLO', 'CARULLO, MATEO', 'CASTRO, CANDELA',
       'CHAIT, SILVANA', 'CHOREN, MARA NATALIA', 'COCIGLIO, MELINA', 'CORREA, WALTER JOSÉ',
       'CURA, CECILIA YANINA', 'DA CRUZ, LUCÍA BELÉN', 'DELGADO, DANIELA BELÉN', 'DI STEFANO, GERARDO DAMIÁN',
-     'FAVA, MARÍA CAROLINA', 'FERNÁNDEZ, JUAN CRUZ', 'GAITÁN, ERIKA ANALÍA', 'GOITIA, STELLA MARIS', 'GÓMEZ, JONATHAN SAÚL',
+      'FAVA, MARÍA CAROLINA', 'FERNÁNDEZ, JUAN CRUZ', 'GAITÁN, ERIKA ANALÍA', 'GOITIA, STELLA MARIS', 'GÓMEZ, JONATHAN SAÚL',
       'GONZÁLEZ, ADRIÁN MIGUEL', 'GONZÁLEZ, NICOLÁS JORGE', 'GROSSMAN, ISMAEL',
       'LIONELLO, ROCÍO MARÍA CRUZ', 'LIZZA, MARÍA SOL', 'LUNA, DIEGO MARTÍN', 'MAZA, GUILLERMO', 'MERCADAL, ARACELI MAGALÍ',
       'MEZZAPESA, PABLO SEBASTIÁN', 'NEIBERT, INGRID', 'PAOLUCCI, VANESA', 'PARRELLA, SOFÍA AILÍN',
@@ -1239,6 +1264,7 @@
       'FAVA, MARÍA CAROLINA': 'mariacarolina.fava@vaneduc.edu.ar',
       'FERNÁNDEZ, JUAN CRUZ': 'juancruz.fernandez@vaneduc.edu.ar',
       'GAITÁN, ERIKA ANALÍA': 'erikaanalia.gaitan@vaneduc.edu.ar',
+      'GOITIA, STELLA MARIS': 'smgoitia@vaneduc.edu.ar',
       'GÓMEZ, JONATHAN SAÚL': 'jonathansaul.gomez@vaneduc.edu.ar',
       'GONZÁLEZ, ADRIÁN MIGUEL': 'adrianmiguel.gonzalez@vaneduc.edu.ar',
       'GONZÁLEZ, NICOLÁS JORGE': 'nicolasjorge.gonzalez@vaneduc.edu.ar',
@@ -1547,9 +1573,9 @@
     };
 
     window.onCloudMetaSnapshot = function (meta) {
-      if (meta && meta.planes) appState.planes = meta.planes;
-      if (meta && meta.fechasClases) appState.fechasClases = meta.fechasClases;
-      if (meta && meta.courseConfigs) appState.courseConfigs = meta.courseConfigs;
+      if (meta && meta.planes !== undefined) appState.planes = meta.planes || {};
+      if (meta && meta.fechasClases !== undefined) appState.fechasClases = meta.fechasClases || {};
+      if (meta && meta.courseConfigs !== undefined) appState.courseConfigs = meta.courseConfigs || {};
       persistLocalState();
       if (currentTab === 'carga') renderCargaView();
       if (currentTab === 'planilla') renderPlanillaView();
@@ -1668,7 +1694,7 @@
         if (allowedCourses && !allowedCourses.includes(r.curso)) return;
         if (selectedDocente && selectedDocente !== 'ALL' && !isDocenteAssignedToRecord(r, selectedDocente)) return;
         const key = `${r.curso}__${r.espacio}`;
-        if (!map.has(key)) map.set(key, { curso: r.curso, espacio: r.espacio, count: 0, docentes: new Set() });
+        if (!map.has(key)) map.set(key, { curso: r.curso, espacio: r.espacio, count: 0, docentes: new Set(), createdBy: r.docente || '' });
         const entry = map.get(key);
         entry.count++;
         getRecordDocentes(r).forEach(d => entry.docentes.add(d));
@@ -1681,9 +1707,10 @@
           const docs = Array.isArray(cfg.docentes) ? cfg.docentes : [];
           if (selectedDocente && selectedDocente !== 'ALL' && !docs.includes(selectedDocente)) return;
           if (!map.has(key)) {
-            map.set(key, { curso: cfg.curso, espacio: cfg.espacio, count: 0, docentes: new Set(docs) });
+            map.set(key, { curso: cfg.curso, espacio: cfg.espacio, count: 0, docentes: new Set(docs), createdBy: cfg.createdBy || docs[0] || '' });
           } else {
             docs.forEach(d => map.get(key).docentes.add(d));
+            if (cfg.createdBy) map.get(key).createdBy = cfg.createdBy;
           }
         });
       }
@@ -1854,7 +1881,9 @@
       grid.innerHTML = courses.map(item => {
         const safeC = String(item.curso).replace(/'/g, "\\'");
         const safeE = String(item.espacio).replace(/'/g, "\\'");
-        const docsShort = Array.from(item.docentes).map(d => String(d).split(',')[0]).join(' / ');
+        const docsArr = Array.from(item.docentes);
+        const docsShort = docsArr.map(d => String(d).split(',')[0]).join(' / ');
+        const isShared = docsArr.length > 1;
         const emptyFlag = isCourseEmpty(item.curso, item.espacio);
 
         return `
@@ -1871,6 +1900,7 @@
                     ? '<span class="text-amber-700 font-semibold">Sin armar · Tocá para comenzar</span>'
                     : `${item.count} estudiante${item.count !== 1 ? 's' : ''} · ${docsShort}`}
                 </div>
+                ${isShared ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-extrabold uppercase">Espacio Compartido</span>` : ''}
               </div>
             </div>
             <span class="w-8 h-8 rounded-xl bg-white border border-slate-200 group-hover:border-brand-300 text-slate-400 group-hover:text-brand-700 flex items-center justify-center text-xs shrink-0 transition">
@@ -1894,6 +1924,81 @@
       spaceRecs.forEach(r => getRecordDocentes(r).forEach(d => teamSet.add(d)));
       const docsArr = Array.from(teamSet);
       if (docsEl) docsEl.textContent = docsArr.length > 0 ? `Docente(s): ${docsArr.join(' / ')}` : '';
+    }
+
+    // ==================== SEMÁFORO DE CONTENIDOS (ROJO = ADEUDA, VERDE = APROBADO 6-10) ====================
+    function getStudentApprovedTokens(rec) {
+      const approved = new Set();
+      if (!rec || !rec.encuentros) return approved;
+
+      Object.values(rec.encuentros).forEach(enc => {
+        if (!enc) return;
+        const notaNum = Number(enc.nota);
+        if (!isNaN(notaNum) && notaNum >= 6 && notaNum <= 10) {
+          const worked = String(enc.planTrabajado || '').trim();
+          const mFull = worked.match(/^Plan\s+(\d+)\s+Completo$/i);
+          if (mFull) {
+            approved.add(`P${mFull[1]}_COMPLETO`);
+          }
+          const mItem = worked.match(/^Plan\s+(\d+)\s*-\s*Ítem\s+(\d+)/i);
+          if (mItem) {
+            approved.add(`P${mItem[1]}_${mItem[2]}`);
+          }
+        }
+      });
+
+      // Si aprobó la materia en el cierre de Diciembre o Febrero (nota 6-10), todo lo adeudado queda aprobado
+      const dNum = Number(rec.cierreDic);
+      const fNum = Number(rec.cierreFeb);
+      if ((!isNaN(dNum) && dNum >= 6 && dNum <= 10) || (!isNaN(fNum) && fNum >= 6 && fNum <= 10)) {
+        approved.add('ALL_APPROVED');
+      }
+
+      return approved;
+    }
+
+    function getStudentContentItemsStatus(rec) {
+      const pp = getRecordPlanesPendientes(rec);
+      const approvedSet = getStudentApprovedTokens(rec);
+      const allApproved = approvedSet.has('ALL_APPROVED');
+      const spacePlanes = getSpacePlanes(rec.curso || selectedCurso, rec.espacio || selectedEspacio);
+      const result = [];
+
+      [1, 2, 3, 4].forEach(p => {
+        const arr = pp[p] || [];
+        const refItems = (spacePlanes[p] && spacePlanes[p].items) || [];
+        if (arr.includes('COMPLETO')) {
+          const isOk = allApproved || approvedSet.has(`P${p}_COMPLETO`);
+          result.push({
+            label: `Plan ${p}: Completo`,
+            approved: isOk
+          });
+        } else {
+          arr.forEach(numStr => {
+            const isOk = allApproved || approvedSet.has(`P${p}_COMPLETO`) || approvedSet.has(`P${p}_${numStr}`);
+            const itemTxt = refItems[Number(numStr) - 1];
+            result.push({
+              label: itemTxt ? `P${p} · ${numStr}. ${itemTxt}` : `Plan ${p} · Ítem ${numStr}`,
+              approved: isOk
+            });
+          });
+        }
+      });
+
+      return result;
+    }
+
+    function renderStudentContentPillsHtml(rec) {
+      const items = getStudentContentItemsStatus(rec);
+      if (items.length === 0) {
+        const fallback = (rec.contenidos || '').trim();
+        if (!fallback) return `<span class="text-slate-400 italic">Sin planes asignados aún</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-200 text-[11px] font-bold">${fallback}</span>`;
+      }
+      return items.map(it => it.approved
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold" title="Aprobado (Nota 6 a 10)"><i class="fa-solid fa-check text-[10px]"></i>${it.label}</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-bold" title="Pendiente / Adeuda">${it.label}</span>`
+      ).join(' ');
     }
 
     // ==================== ASISTENTE DE 3 PASOS (WIZARD) ====================
@@ -1923,7 +2028,7 @@
       if (activeWizardStep === 3) renderWizardStep3();
     }
 
-   function renderWizardStep3() {
+    function renderWizardStep3() {
       const sel = document.getElementById('wiz3-student-select');
       const customInp = document.getElementById('wiz3-custom-student');
       const picker = document.getElementById('wiz3-planes-picker');
@@ -1932,7 +2037,6 @@
       const fechasPrevEl = document.getElementById('wiz3-fechas-preview');
       const finishLbl = document.getElementById('btn-finish-wizard-label');
 
-      // Capturamos lo que el docente tenía elegido antes de redibujar
       const prevSelectedStudent = sel ? sel.value : '';
       const prevCustomStudent = customInp ? customInp.value : '';
 
@@ -1966,9 +2070,9 @@
                 <span class="text-xs font-extrabold text-slate-800">Plan ${p}</span>
                 <button type="button" onclick="toggleWiz3DraftComplete(${p})"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                    isFull ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-brand-400'
+                    isFull ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-rose-400'
                   }">
-                  ${isFull ? '✓ Plan Entero' : 'Adeuda Plan Entero'}
+                  ${isFull ? '✓ Adeuda Plan Entero' : 'Adeuda Plan Entero'}
                 </button>
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -1978,7 +2082,7 @@
                   return `
                     <button type="button" onclick="toggleWiz3DraftItem(${p}, ${i + 1})"
                       class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                        active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-indigo-400'
+                        active ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-rose-400'
                       }">
                       ${i + 1}. ${txt}
                     </button>
@@ -2005,16 +2109,16 @@
           addedListEl.innerHTML = `<div class="p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Aún no agregaste estudiantes en este curso.</div>`;
         } else {
           addedListEl.innerHTML = existingRecords.map((rec, idx) => {
-            const adeudaStr = buildContenidosLabel(rec);
             return `
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
-                <div class="min-w-0 space-y-1">
+                <div class="min-w-0 space-y-1.5">
                   <div class="flex items-center gap-2">
                     <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
                     <span class="font-display font-bold text-slate-900 text-xs sm:text-sm truncate">${rec.estudiante}</span>
                   </div>
-                  <div class="text-xs text-slate-700 pl-8">
-                    <span class="font-bold text-brand-800">Adeuda:</span> ${adeudaStr || '<span class="italic text-slate-400">Sin planes marcados</span>'}
+                  <div class="flex flex-wrap items-center gap-1.5 pl-8">
+                    <span class="text-xs font-bold text-slate-700 mr-1">Adeuda:</span>
+                    ${renderStudentContentPillsHtml(rec)}
                   </div>
                 </div>
                 <button type="button" onclick="confirmRemoveStudent('${rec.id}')" title="Quitar estudiante"
@@ -2094,6 +2198,7 @@
       renderWizardStep3();
       showToast(`${stName.split(',')[0]} agregado/a al curso`);
     }
+
     // ==================== VISTA GENERAL DEL CURSO (OVERVIEW) ====================
     function renderCourseOverview() {
       const planesSummaryEl = document.getElementById('overview-planes-summary');
@@ -2137,7 +2242,13 @@
 
     function saveSingleClassCard(recId, inst, cNum) {
       const rec = appState.records.find(r => r.id === recId);
-      if (rec) saveState(rec);
+      if (rec) {
+        const key = `${inst}_${cNum}`;
+        if (!rec.encuentros) rec.encuentros = createEmptyEncuentros();
+        if (!rec.encuentros[key]) rec.encuentros[key] = { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '', evaluador: '' };
+        rec.encuentros[key].evaluador = getActiveSignerName();
+        saveState(rec);
+      }
       renderOverviewStudentsList();
       showToast(`Clase ${cNum} (${inst === 'DIC' ? 'Diciembre' : 'Febrero'}) guardada`);
     }
@@ -2168,7 +2279,8 @@
       container.innerHTML = filtered.map((rec, idx) => {
         const isExpanded = expandedStudentId === rec.id;
         const isEditingPlanes = editingPlanesStudentId === rec.id;
-        const adeudaText = buildContenidosLabel(rec);
+        const approvedSet = getStudentApprovedTokens(rec);
+        const allApproved = approvedSet.has('ALL_APPROVED');
 
         const prevStudent = idx > 0 ? filtered[idx - 1] : null;
         const nextStudent = idx < filtered.length - 1 ? filtered[idx + 1] : null;
@@ -2211,10 +2323,11 @@
         const inst = activeStudentPeriodTab;
         const clasesCardsHtml = [1, 2, 3, 4, 5, 6].map(cNum => {
           const encKey = `${inst}_${cNum}`;
-          const enc = (rec.encuentros && rec.encuentros[encKey]) || { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '' };
+          const enc = (rec.encuentros && rec.encuentros[encKey]) || { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '', evaluador: '' };
           const fechaIso = getClaseFecha(inst, cNum);
           const fechaTag = fechaIso ? formatShortDate(fechaIso) : 'Sin fecha';
-          const isClassFilled = Boolean(enc.asistencia || enc.avance || enc.planTrabajado || enc.nota);
+          const isClassFilled = Boolean(enc.asistencia || enc.avance || enc.planTrabajado || enc.nota || enc.obs);
+          const evaluadorShort = enc.evaluador ? String(enc.evaluador).split(',')[0] : '';
 
           const workOpts = [...selectableWorkOptions];
           if (enc.planTrabajado && !workOpts.includes(enc.planTrabajado)) workOpts.unshift(enc.planTrabajado);
@@ -2225,7 +2338,7 @@
                 ? 'bg-emerald-50/75 border-emerald-300/90 shadow-2xs'
                 : 'bg-white border-slate-200'
             }">
-              <div class="flex items-center justify-between border-b ${isClassFilled ? 'border-emerald-200/70' : 'border-slate-100'} pb-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 border-b ${isClassFilled ? 'border-emerald-200/70' : 'border-slate-100'} pb-2">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 rounded-lg ${
                     isClassFilled
@@ -2236,7 +2349,10 @@
                   </span>
                   <span class="text-xs font-bold text-slate-600"><i class="fa-regular fa-calendar mr-1"></i>${fechaTag}</span>
                 </div>
-                ${enc.asistencia ? `<span class="text-[11px] font-bold ${enc.asistencia === 'Presente' ? 'text-emerald-700' : enc.asistencia === 'Ausente' ? 'text-rose-700' : 'text-amber-700'}">${enc.asistencia}</span>` : ''}
+                <div class="flex items-center gap-1.5">
+                  ${evaluadorShort ? `<span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[10px] font-bold" title="Registrado por ${enc.evaluador}"><i class="fa-solid fa-user-check mr-1"></i>${evaluadorShort}</span>` : ''}
+                  ${enc.asistencia ? `<span class="text-[11px] font-bold ${enc.asistencia === 'Presente' ? 'text-emerald-700' : enc.asistencia === 'Ausente' ? 'text-rose-700' : 'text-amber-700'}">${enc.asistencia}</span>` : ''}
+                </div>
               </div>
 
               <!-- Asistencia -->
@@ -2265,7 +2381,7 @@
                 `).join('')}
               </div>
 
-              <!-- Contenido trabajado + Nota del día opcional -->
+              <!-- Contenido trabajado + Nota del día (6-10 pone el contenido en verde) -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'planTrabajado', this.value)"
                   class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
@@ -2274,14 +2390,22 @@
                 </select>
                 <select onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'nota', this.value)"
                   class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-brand-500 focus:outline-none"
-                  title="Nota del día (opcional)">
+                  title="Nota del día (6 a 10 aprueba ese contenido en verde)">
                   <option value="">Nota día (opc.)</option>
                   ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${String(enc.nota) === String(n) ? 'selected' : ''}>Nota: ${n}</option>`).join('')}
                 </select>
               </div>
 
+              <!-- Observación del día (ej. Rindió examen / coloquio) -->
+              <div>
+                <input type="text" value="${(enc.obs || '').replace(/"/g, '&quot;')}"
+                  onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'obs', this.value)"
+                  placeholder="Observación (ej.: Rindió examen / coloquio)..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-brand-500 focus:outline-none">
+              </div>
+
               <!-- Botón Guardar directo debajo de cada clase -->
-              <div class="pt-1 flex justify-end">
+              <div class="pt-0.5 flex justify-end">
                 <button type="button" onclick="saveSingleClassCard('${rec.id}', '${inst}', ${cNum})"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
                     isClassFilled
@@ -2298,16 +2422,18 @@
 
         return `
           <div id="student-card-${rec.id}" class="rounded-2xl border ${isExpanded ? 'border-brand-500 ring-2 ring-brand-500/15 bg-slate-50/40' : 'border-slate-200 bg-white'} overflow-hidden transition">
+            <!-- Fila compacta del estudiante (muestra planes en rojo = adeuda y en verde = aprobado) -->
             <div onclick="toggleExpandStudent('${rec.id}')" class="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50">
               <div class="flex items-start gap-3 min-w-0 flex-1">
                 <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                <div class="min-w-0 flex-1 space-y-1">
+                <div class="min-w-0 flex-1 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <h4 class="font-display font-bold text-slate-900 text-xs sm:text-sm truncate">${rec.estudiante}</h4>
                     ${statusBadge}
                   </div>
-                  <div class="text-xs text-slate-600 truncate">
-                    <span class="font-bold text-brand-800">Adeuda:</span> ${adeudaText || 'Sin planes asignados'}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-700 mr-0.5">Contenidos:</span>
+                    ${renderStudentContentPillsHtml(rec)}
                   </div>
                   <div class="text-[11px] text-slate-400">
                     Asistencias: Dic (${dicP}/6) · Feb (${febP}/6) · Tocá para abrir recorrido
@@ -2322,9 +2448,9 @@
             ${isExpanded ? `
               <div class="p-4 pt-2 border-t border-slate-200/80 space-y-4">
                 <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-800">
-                      <i class="fa-solid fa-list-check mr-1"></i>Planes / Contenidos que adeuda
+                      <i class="fa-solid fa-list-check mr-1"></i>Planes / Contenidos (Rojo: Adeuda · Verde: Aprobado 6-10)
                     </span>
                     <button type="button" onclick="toggleEditStudentPlanes('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold cursor-pointer">
                       ${isEditingPlanes ? '✓ Listo' : 'Editar selección'}
@@ -2335,24 +2461,34 @@
                       ${[1, 2, 3, 4].map(p => {
                         const pp = getRecordPlanesPendientes(rec)[p] || [];
                         const isFull = pp.includes('COMPLETO');
+                        const isFullOk = allApproved || approvedSet.has(`P${p}_COMPLETO`);
                         const refItems = (spacePlanes[p] && spacePlanes[p].items) || [];
                         return `
                           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
                             <div class="flex items-center justify-between">
                               <span class="text-xs font-extrabold text-slate-800">Plan ${p}</span>
                               <button type="button" onclick="toggleStudentPlanComplete('${rec.id}', ${p})"
-                                class="px-2 py-0.5 rounded-lg text-[11px] font-bold border cursor-pointer ${isFull ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-300'}">
-                                ${isFull ? '✓ Entero' : 'Plan Entero'}
+                                class="px-2 py-0.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                                  isFull
+                                    ? (isFullOk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600')
+                                    : 'bg-white text-slate-700 border-slate-300'
+                                }">
+                                ${isFull ? (isFullOk ? '✓ Entero Aprobado' : 'Entero Adeuda') : 'Plan Entero'}
                               </button>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                               ${refItems.map((txt, i) => {
                                 const numStr = String(i + 1);
                                 const active = isFull || pp.includes(numStr);
+                                const itemOk = allApproved || approvedSet.has(`P${p}_COMPLETO`) || approvedSet.has(`P${p}_${numStr}`);
                                 return `
                                   <button type="button" onclick="toggleStudentPlanItem('${rec.id}', ${p}, ${i + 1})"
-                                    class="px-2 py-0.5 rounded-lg text-[11px] font-bold border cursor-pointer ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">
-                                    ${i + 1}. ${txt}
+                                    class="px-2 py-0.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                                      active
+                                        ? (itemOk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600')
+                                        : 'bg-white text-slate-700 border-slate-300'
+                                    }">
+                                    ${active && itemOk ? '✓ ' : ''}${i + 1}. ${txt}
                                   </button>
                                 `;
                               }).join('')}
@@ -2362,7 +2498,7 @@
                       }).join('')}
                     </div>
                   ` : `
-                    <div class="text-xs font-semibold text-slate-700">${adeudaText || 'Sin planes asignados'}</div>
+                    <div class="flex flex-wrap gap-1.5">${renderStudentContentPillsHtml(rec)}</div>
                   `}
                 </div>
 
@@ -2537,7 +2673,7 @@
       if (!rec) return;
       if (!rec.encuentros) rec.encuentros = createEmptyEncuentros();
       const key = `${inst}_${claseNum}`;
-      if (!rec.encuentros[key]) rec.encuentros[key] = { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '' };
+      if (!rec.encuentros[key]) rec.encuentros[key] = { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '', evaluador: '' };
       rec.encuentros[key][field] = rec.encuentros[key][field] === value && (field === 'asistencia' || field === 'avance') ? '' : value;
       rec.encuentros[key].evaluador = getActiveSignerName();
       saveState(rec);
@@ -2831,7 +2967,7 @@
 
       const key = getSpaceKey();
       if (!appState.courseConfigs) appState.courseConfigs = {};
-      if (!appState.courseConfigs[key]) appState.courseConfigs[key] = { curso: selectedCurso, espacio: selectedEspacio, docentes: [] };
+      if (!appState.courseConfigs[key]) appState.courseConfigs[key] = { curso: selectedCurso, espacio: selectedEspacio, docentes: [], createdBy: loggedTeacher || newDoc };
       if (!appState.courseConfigs[key].docentes.includes(newDoc)) appState.courseConfigs[key].docentes.push(newDoc);
 
       appState.records.filter(r => r.curso === selectedCurso && r.espacio === selectedEspacio).forEach(r => {
@@ -2868,7 +3004,7 @@
 
     function cancelDeleteCurrentCourse() { document.getElementById('confirm-delete-course-banner')?.classList.add('hidden'); }
 
-   function confirmDeleteCurrentCourse() {
+    function confirmDeleteCurrentCourse() {
       if (!selectedCurso || !selectedEspacio) return;
       const targetCurso = selectedCurso;
       const targetEspacio = selectedEspacio;
@@ -2890,16 +3026,14 @@
         });
       }
 
-      selectedCurso = '';
-      selectedEspacio = '';
-      courseViewMode = 'home';
-
-      saveState();
-      renderCargaView();
+      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home';
+      saveState(); renderCargaView();
       showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado por completo`, 'info');
     }
 
-    // ==================== MODAL AGREGAR CURSO NUEVO ====================
+    // ==================== MODAL AGREGAR CURSO NUEVO Y DETECCIÓN DE COMPARTIDOS ====================
+    let pendingExistingSharedCourse = null;
+
     function openAddCourseModal() {
       const modal = document.getElementById('add-course-modal');
       const cursoSel = document.getElementById('modal-curso');
@@ -2935,6 +3069,71 @@
       const espSel = document.getElementById('modal-espacio');
       const materias = getMateriasForCurso(curso);
       if (espSel) espSel.innerHTML = materias.map(m => `<option value="${m}">${m}</option>`).join('');
+      checkExistingSharedSpaceInModal();
+    }
+
+    function findExistingSpaceInfo(curso, espacio) {
+      const key = getSpaceKey(curso, espacio);
+      const cfg = appState.courseConfigs && appState.courseConfigs[key];
+      const existingRecs = appState.records.filter(r => r.curso === curso && r.espacio === espacio);
+      const sp = appState.planes && appState.planes[key];
+      const hasPlanes = sp && [1, 2, 3, 4].some(n => sp[n] && Array.isArray(sp[n].items) && sp[n].items.length > 0);
+      const hasFechas = ['DIC', 'FEB'].some(inst => [1, 2, 3, 4, 5, 6].some(c => Boolean(getClaseFecha(inst, c, curso, espacio))));
+
+      if (!cfg && existingRecs.length === 0 && !hasPlanes && !hasFechas) return null;
+
+      const teamSet = new Set(cfg && Array.isArray(cfg.docentes) ? cfg.docentes : []);
+      existingRecs.forEach(r => getRecordDocentes(r).forEach(d => teamSet.add(d)));
+      const docsArr = Array.from(teamSet);
+      const creator = (cfg && cfg.createdBy) || docsArr[0] || (existingRecs[0] && existingRecs[0].docente) || 'otro colega';
+
+      return { curso, espacio, creator, docentes: docsArr };
+    }
+
+    function checkExistingSharedSpaceInModal() {
+      const curso = document.getElementById('modal-curso')?.value || '';
+      const espacio = document.getElementById('modal-espacio')?.value || '';
+      const alertBox = document.getElementById('modal-existing-space-alert');
+      const msgEl = document.getElementById('modal-existing-space-msg');
+      const createBtn = document.getElementById('modal-create-course-btn');
+
+      const existing = findExistingSpaceInfo(curso, espacio);
+      pendingExistingSharedCourse = existing;
+
+      if (existing && alertBox && msgEl) {
+        alertBox.classList.remove('hidden');
+        msgEl.textContent = `Este Laboratorio o Espacio compartido ya te lo asignó / creó ${existing.creator}.`;
+        if (createBtn) createBtn.classList.add('hidden');
+      } else {
+        if (alertBox) alertBox.classList.add('hidden');
+        if (createBtn) createBtn.classList.remove('hidden');
+      }
+    }
+
+    function openExistingSharedCourseFromModal() {
+      if (!pendingExistingSharedCourse) return;
+      const { curso, espacio } = pendingExistingSharedCourse;
+      const key = getSpaceKey(curso, espacio);
+
+      // Si el docente actual aún no figuraba en la lista de docentes del espacio, lo sumamos automáticamente para que le quede en Mis Cursos
+      if (loggedTeacher) {
+        if (!appState.courseConfigs) appState.courseConfigs = {};
+        if (!appState.courseConfigs[key]) {
+          appState.courseConfigs[key] = { curso, espacio, docentes: [...pendingExistingSharedCourse.docentes], createdBy: pendingExistingSharedCourse.creator };
+        }
+        if (!appState.courseConfigs[key].docentes.includes(loggedTeacher)) {
+          appState.courseConfigs[key].docentes.push(loggedTeacher);
+        }
+        appState.records.filter(r => r.curso === curso && r.espacio === espacio).forEach(r => {
+          const docs = getRecordDocentes(r);
+          if (!docs.includes(loggedTeacher)) docs.push(loggedTeacher);
+          r.docentes = docs;
+        });
+        saveState();
+      }
+
+      closeAddCourseModal();
+      enterCourse(curso, espacio);
     }
 
     function addModalCoDocente() {
@@ -2961,12 +3160,22 @@
     function confirmCreateCourseAndEnter() {
       const curso = document.getElementById('modal-curso')?.value || '1A';
       const espacio = document.getElementById('modal-espacio')?.value || 'MATEMÁTICA';
+
+      const existing = findExistingSpaceInfo(curso, espacio);
+      if (existing) {
+        pendingExistingSharedCourse = existing;
+        checkExistingSharedSpaceInModal();
+        showToast(`Este espacio ya fue creado por ${existing.creator}. Tocá "Ver Curso".`, 'warning');
+        return;
+      }
+
       const titular = document.getElementById('modal-docente')?.value || loggedTeacher || DOCENTES_DB[0];
+      const creatorName = loggedTeacher || titular;
       const team = [titular, ...modalCoDocentes.filter(d => d !== titular)];
 
       const key = getSpaceKey(curso, espacio);
       if (!appState.courseConfigs) appState.courseConfigs = {};
-      appState.courseConfigs[key] = { curso, espacio, docentes: team };
+      appState.courseConfigs[key] = { curso, espacio, docentes: team, createdBy: creatorName };
       saveState();
 
       closeAddCourseModal();
@@ -3027,7 +3236,8 @@
           const it = enc[`${inst}_${c}`] || {};
           const code = it.asistencia === 'Presente' ? 'P' : it.asistencia === 'Ausente' ? 'A' : it.asistencia === 'Justificado' ? 'J' : '';
           const note = it.nota ? ` (${it.nota})` : '';
-          return `<td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold ${code === 'P' ? 'text-emerald-800 bg-emerald-50/40' : code === 'A' ? 'text-rose-800 bg-rose-50/40' : ''}">${code}${note}</td>`;
+          const tip = [it.evaluador ? `Doc: ${it.evaluador}` : '', it.obs ? `Obs: ${it.obs}` : ''].filter(Boolean).join(' · ');
+          return `<td title="${tip.replace(/"/g, '&quot;')}" class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold ${code === 'P' ? 'text-emerald-800 bg-emerald-50/40' : code === 'A' ? 'text-rose-800 bg-rose-50/40' : ''}">${code}${note}</td>`;
         };
 
         return `
@@ -3114,9 +3324,11 @@
         const headers = ['N°', 'Estudiante', 'Planes / Contenidos Adeudados', 'Dic C1', 'Dic C2', 'Dic C3', 'Dic C4', 'Dic C5', 'Dic C6', '1° Cierre (Dic)', 'Feb C1', 'Feb C2', 'Feb C3', 'Feb C4', 'Feb C5', 'Feb C6', '2° Cierre (Feb)', 'Calificación Definitiva', 'Docente(s)'];
         const formatCell = (encObj, inst, c) => {
           const it = (encObj && encObj[`${inst}_${c}`]) || {};
-          if (!it.asistencia && !it.nota && !it.avance) return '';
+          if (!it.asistencia && !it.nota && !it.avance && !it.obs) return '';
           const code = it.asistencia === 'Presente' ? 'P' : it.asistencia === 'Ausente' ? 'A' : it.asistencia === 'Justificado' ? 'J' : '';
-          return `${code}${it.nota ? ` (${it.nota})` : ''}${it.avance ? ` - ${it.avance}` : ''}`.trim();
+          const obsPart = it.obs ? ` [${it.obs}]` : '';
+          const docPart = it.evaluador ? ` (${String(it.evaluador).split(',')[0]})` : '';
+          return `${code}${it.nota ? ` (${it.nota})` : ''}${it.avance ? ` - ${it.avance}` : ''}${obsPart}${docPart}`.trim();
         };
         const rows = recs.map((r, idx) => [
           idx + 1, r.estudiante || '', buildContenidosLabel(r) || '-',
@@ -3127,7 +3339,7 @@
           r.califDefinitiva || '', getRecordDocentes(r).join(' / ')
         ]);
         const ws = XLSX.utils.aoa_to_sheet([[`COLEGIO E. ECHEVERRÍA - PERÍODO DE APOYO Y ACOMPAÑAMIENTO 2026/27`], [`Curso: ${curso} | Espacio: ${espacio}`], [], headers, ...rows]);
-        ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 28 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 24 }, { wch: 28 }];
+        ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 28 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 24 }, { wch: 28 }];
         let baseName = `${curso} ${espacio}`.replace(/[\\/?*[\]:]/g, '').slice(0, 28).trim();
         let sheetName = baseName || 'Planilla';
         let suffix = 2;
@@ -3334,7 +3546,7 @@
                     <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-slate-200 bg-slate-50">${r.califDefinitiva || 'Pendiente'}</span>
                   </div>
                 </div>
-                <p class="text-xs text-slate-600"><strong>Adeuda:</strong> ${buildContenidosLabel(r) || 'Sin detalle'}</p>
+                <div class="flex flex-wrap gap-1.5 pt-1">${renderStudentContentPillsHtml(r)}</div>
                 <p class="text-[11px] text-slate-500"><strong>Docente(s):</strong> ${getRecordDocentes(r).join(' / ')}</p>
               </div>
             `).join('')}
