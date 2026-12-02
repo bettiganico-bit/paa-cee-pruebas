@@ -15,7 +15,6 @@
   <!-- SheetJS para leer y exportar archivos Excel (.xlsx / .xls) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
-    // Configuración oficial de Firebase Firestore en tiempo real (paa-cee-26-27)
     window.CUSTOM_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDzrxwMMYWQwxNN-0aw5prlNARg7pL2C2Y",
       authDomain: "paa-cee-26-27.firebaseapp.com",
@@ -317,7 +316,7 @@
           </button>
 
           <!-- Botón Descargar en Excel (.xlsx) -->
-          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar mis cursos y planillas en Excel (.xlsx)">
+          <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar cursos y planillas en Excel (.xlsx)">
             <i class="fa-solid fa-file-excel"></i>
             <span class="hidden sm:inline">Descargar en Excel</span>
           </button>
@@ -365,7 +364,7 @@
     <!-- ==================== VISTA 1: INICIO Y ESPACIO DE CURSO ==================== -->
     <section id="view-carga" class="space-y-5">
 
-      <!-- 1A. PANTALLA DE INICIO: SALUDO + TARJETAS DE CURSOS (Se oculta al entrar a un curso) -->
+      <!-- 1A. PANTALLA DE INICIO: SALUDO + TARJETAS DE CURSOS -->
       <div id="home-courses-dashboard" class="space-y-5">
         <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
@@ -387,22 +386,21 @@
             </button>
           </div>
 
-          <!-- Grilla limpia de cursos del docente -->
           <div id="mis-comisiones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
       </div>
 
-      <!-- 1B. ESPACIO DE TRABAJO EXCLUSIVO DEL CURSO SELECCIONADO (Los demás cursos dejan de aparecer) -->
+      <!-- 1B. ESPACIO DE TRABAJO EXCLUSIVO DEL CURSO SELECCIONADO -->
       <div id="active-course-workspace" class="hidden space-y-4">
 
         <!-- Cabecera fija del curso activo -->
         <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="exitCourseToHome()"
+            <button type="button" onclick="goBackOneStep()"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0"
-              title="Volver a la lista de tus cursos">
+              title="Volver a la pantalla anterior">
               <i class="fa-solid fa-arrow-left"></i>
-              <span>Mis Cursos</span>
+              <span>Volver</span>
             </button>
             <div class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs" id="active-course-badge">
               --
@@ -416,7 +414,6 @@
             </div>
           </div>
 
-          <!-- Íconos limpios con tooltip: Lápiz (Editar curso) y Balde (Eliminar curso) -->
           <div class="flex items-center gap-2">
             <button type="button" onclick="toggleEditCourseDrawer()"
               class="w-9 h-9 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-sm transition cursor-pointer"
@@ -503,16 +500,21 @@
               Primero cargamos los <strong>Planes / Contenidos</strong>, después las <strong>Fechas de clases</strong> y por último los <strong>Estudiantes y lo que adeudan</strong>.
             </p>
           </div>
-          <button type="button" onclick="openWizardStep(1)"
-            class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shadow-md transition cursor-pointer">
-            <span>Comenzar</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Volver</span>
+            </button>
+            <button type="button" onclick="openWizardStep(1)"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shadow-md transition cursor-pointer">
+              <span>Comenzar</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
         </div>
 
-        <!-- MODO B: ASISTENTE GUIADO EN 3 PASOS (PASO 1/3, PASO 2/3, PASO 3/3) -->
+        <!-- MODO B: ASISTENTE GUIADO EN 3 PASOS -->
         <div id="course-wizard-container" class="hidden space-y-4">
-          <!-- Indicador limpio de progreso -->
           <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs grid grid-cols-3 gap-2">
             <button type="button" id="wiz-pill-1" onclick="openWizardStep(1)" class="py-2 px-3 rounded-xl text-xs font-extrabold text-center transition cursor-pointer">
               PASO 1/3 · Planes
@@ -575,9 +577,9 @@
             <div id="fechas-grid-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2">
-              <button type="button" onclick="openWizardStep(1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Volver al PASO 1/3</span>
+                <span>Volver</span>
               </button>
               <button type="button" onclick="saveState(); showToast('Fechas guardadas'); openWizardStep(3)"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
@@ -599,7 +601,6 @@
               <p class="text-xs text-slate-500">Elegí el estudiante del desplegable, marcá los Planes/Ítems que adeuda y agregalo a la lista.</p>
             </div>
 
-            <!-- Selector desplegable de estudiante + Planes que adeuda -->
             <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200 space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
@@ -615,7 +616,6 @@
                 </div>
               </div>
 
-              <!-- Selección de Planes / Contenidos que adeuda ese estudiante -->
               <div class="space-y-2">
                 <label class="block text-xs font-bold text-brand-900 uppercase tracking-wide">
                   <i class="fa-solid fa-list-check mr-1"></i>Seleccioná el Plan / Contenido que adeuda:
@@ -632,7 +632,6 @@
               </div>
             </div>
 
-            <!-- Fichas de estudiantes ya agregados (mostrando estudiante, lo que adeuda y clases fechadas) -->
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
                 <h4 class="font-display font-bold text-slate-800 text-xs sm:text-sm">
@@ -644,9 +643,9 @@
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-2">
-              <button type="button" onclick="openWizardStep(2)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Volver al PASO 2/3</span>
+                <span>Volver</span>
               </button>
               <button type="button" id="btn-finish-wizard-ver-curso" onclick="finishWizardAndShowCourse()"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
@@ -658,12 +657,10 @@
           </div>
         </div>
 
-        <!-- MODO C: VISTA GENERAL DEL CURSO (Planes/Contenidos, Clases y Estudiantes) -->
+        <!-- MODO C: VISTA GENERAL DEL CURSO -->
         <div id="course-overview-container" class="hidden space-y-4">
 
-          <!-- Bloque Resumen 1 y 2: Planes/Contenidos + Clases y Fechas -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Tarjeta Resumen Planes/Contenidos -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
@@ -677,7 +674,6 @@
               <div id="overview-planes-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
             </div>
 
-            <!-- Tarjeta Resumen Clases y Fechas -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
@@ -692,7 +688,7 @@
             </div>
           </div>
 
-          <!-- Bloque Resumen 3: Estudiantes (Click para abrir recorrido por clase con fecha, asistencia, trabajo, nota opcional y cierres) -->
+          <!-- Bloque Estudiantes -->
           <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div class="flex items-center gap-2">
@@ -718,9 +714,9 @@
             <div id="students-cards-container" class="space-y-2.5"></div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              <button type="button" onclick="exitCourseToHome()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Volver a Mis Cursos</span>
+                <span>Volver</span>
               </button>
               <button type="button" onclick="saveState(); switchTab('planilla')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
                 <i class="fa-solid fa-table-cells"></i>
@@ -757,25 +753,59 @@
         </div>
       </div>
       <div id="printable-sheet" class="print-container bg-white rounded-2xl p-5 border border-slate-200 shadow-xs overflow-x-auto"></div>
+      <div class="no-print flex justify-start pt-1">
+        <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> Volver
+        </button>
+      </div>
     </section>
 
-    <!-- ==================== VISTA 3: LEGAJO POR ESTUDIANTE ==================== -->
+    <!-- ==================== VISTA 3: LEGAJO POR ESTUDIANTE (DIRECCIÓN / DOE / PRECEPTORES) ==================== -->
     <section id="view-alumno" class="hidden space-y-4">
-      <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 flex-1">
-          <input type="text" id="student-global-search" oninput="renderStudentSelectorList()" placeholder="Filtrar estudiante por apellido..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-full sm:w-56">
-          <select id="student-global-select" onchange="selectStudentProfile(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-slate-50 flex-1 min-w-[220px]"></select>
+      <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i> Volver
+            </button>
+            <h2 class="font-display font-bold text-slate-900 text-sm sm:text-base">Administración de Legajos y Estadísticas Individuales</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyFamilyMessage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+              <i class="fa-brands fa-whatsapp"></i> Copiar Aviso Familia
+            </button>
+            <button type="button" onclick="printStudentLegajo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-file-pdf"></i> PDF Legajo
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="copyFamilyMessage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
-            <i class="fa-brands fa-whatsapp"></i> Copiar Aviso Familia
-          </button>
-          <button type="button" onclick="printStudentLegajo()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
-            <i class="fa-solid fa-file-pdf"></i> PDF Legajo
-          </button>
+
+        <!-- Filtros por Curso y Estudiante -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Filtrar por Curso</label>
+            <select id="student-legajo-course-filter" onchange="onLegajoCourseFilterChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 text-slate-800 focus:border-brand-500 focus:outline-none">
+              <option value="ALL">Todos los cursos</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Buscar Apellido</label>
+            <input type="text" id="student-global-search" oninput="renderStudentSelectorList()" placeholder="Escribí apellido..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-brand-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Estudiante Seleccionado</label>
+            <select id="student-global-select" onchange="selectStudentProfile(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 text-slate-800 focus:border-brand-500 focus:outline-none"></select>
+          </div>
         </div>
       </div>
+
       <div id="student-profile-container" class="print-container"></div>
+
+      <div class="no-print flex justify-start pt-1">
+        <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> Volver
+        </button>
+      </div>
     </section>
 
     <!-- ==================== VISTA 4: ESTADÍSTICAS Y ALERTAS ==================== -->
@@ -790,6 +820,11 @@
           <h3 class="font-display font-bold text-slate-900 text-sm">Alertas de Inasistencias / Sin Avances</h3>
           <div id="stats-alerts-list" class="space-y-2"></div>
         </div>
+      </div>
+      <div class="flex justify-start pt-1">
+        <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> Volver
+        </button>
       </div>
     </section>
 
@@ -849,6 +884,12 @@
           </button>
         </div>
         <div id="gas-connection-status" class="text-xs text-slate-500"></div>
+      </div>
+
+      <div class="flex justify-start pt-1">
+        <button type="button" onclick="goBackOneStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> Volver
+        </button>
       </div>
     </section>
 
@@ -941,24 +982,29 @@
           <div><span class="font-bold text-slate-700">Asunto:</span> <span id="aviso-asunto-preview" class="font-medium"></span></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="copyAvisoText()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-            <i class="fa-regular fa-copy"></i> Copiar Texto
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="goBackOneStep()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i> Volver
           </button>
-          <a id="aviso-gmail-link" href="https://mail.google.com/mail/?view=cm&fs=1" target="_blank" rel="noopener noreferrer" onclick="showToast('Abriendo Gmail Web con el aviso listo...')"
-            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
-            <i class="fa-brands fa-google"></i> Enviar por Gmail Web
-          </a>
-          <a id="aviso-mailto-link" href="mailto:" target="_top" onclick="showToast('Abriendo aplicación de correo...')"
-            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-2">
-            <i class="fa-solid fa-paper-plane"></i> Abrir App de Correo
-          </a>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyAvisoText()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copiar Texto
+            </button>
+            <a id="aviso-gmail-link" href="https://mail.google.com/mail/?view=cm&fs=1" target="_blank" rel="noopener noreferrer" onclick="showToast('Abriendo Gmail Web con el aviso listo...')"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-brands fa-google"></i> Enviar por Gmail Web
+            </a>
+            <a id="aviso-mailto-link" href="mailto:" target="_top" onclick="showToast('Abriendo aplicación de correo...')"
+              class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer inline-flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Abrir App de Correo
+            </a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal Respaldo y Recuperación de Datos (Exclusivo Dirección / Ref. Preceptores) -->
+  <!-- Modal Respaldo y Recuperación de Datos -->
   <div id="backup-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
@@ -1049,7 +1095,7 @@
     </div>
   </div>
 
-  <!-- Modal Agregar Curso Nuevo (Paso inicial rápido: Curso + Materia + Equipo opcional) -->
+  <!-- Modal Agregar Curso Nuevo -->
   <div id="add-course-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
@@ -1144,9 +1190,9 @@
       'FAVA, MARÍA CAROLINA', 'FERNÁNDEZ, JUAN CRUZ', 'GOITIA, STELLA MARIS', 'GÓMEZ, JONATHAN SAÚL',
       'GONZÁLEZ, ADRIÁN MIGUEL', 'GONZÁLEZ, NICOLÁS JORGE', 'GROSSMAN, ISMAEL',
       'LIONELLO, ROCÍO MARÍA CRUZ', 'LIZZA, MARÍA SOL', 'LUNA, DIEGO MARTÍN', 'MAZA, GUILLERMO', 'MERCADAL, ARACELI MAGALÍ',
-      'MEZZAPESA, PABLO SEBASTIÁN', 'NEIBERT, INGRID', 'PAOLUCCI, VANESA BEATRIZ', 'PARRELLA, SOFÍA AILÍN',
+      'MEZZAPESA, PABLO SEBASTIÁN', 'NEIBERT, INGRID', 'PAOLUCCI, VANESA', 'PARRELLA, SOFÍA AILÍN',
       'QUIROGA, MARÍA NAIDA', 'ROMEO GÜIDA, GRACIELA ELIDA', 'SAFIGUEROA, SERGIO PABLO', 'SILVA, ALFREDO EZEQUIEL',
-      'SORIA, MIRNA NATALIA', 'TORRES, MAURICIO LEONARDO', 'UGOLINI, FLORENCIA ANDREA', 'WITTENBERG, FLORENCIA',
+      'SORIA, MIRNA NATALIA', 'TORRES, MAURICIO LEONARDO', 'UGOLINI, FLORENCIA', 'WITTENBERG, FLORENCIA',
       'ZÁRATE, NICOLÁS'
     ];
 
@@ -1186,7 +1232,7 @@
       'MERCADAL, ARACELI MAGALÍ': 'aracelimagali.mercadal@vaneduc.edu.ar',
       'MEZZAPESA, PABLO SEBASTIÁN': 'pablosebastian.mezzapesa@vaneduc.edu.ar',
       'NEIBERT, INGRID': 'ingridnadin.neibert@vaneduc.edu.ar',
-      'PAOLUCCI, VANESA BEATRIZ': 'vanesa.paolucci@vaneduc.edu.ar',
+      'PAOLUCCI, VANESA': 'vanesa.paolucci@uai.edu.ar',
       'PARRELLA, SOFÍA AILÍN': 'sofiaailin.parrella@vaneduc.edu.ar',
       'QUIROGA, MARÍA NAIDA': 'marianaida.quiroga@vaneduc.edu.ar',
       'ROMEO GÜIDA, GRACIELA ELIDA': 'gracielaelida.romeogueida@vaneduc.edu.ar',
@@ -1194,12 +1240,13 @@
       'SILVA, ALFREDO EZEQUIEL': 'alfredoezequiel.silva@vaneduc.edu.ar',
       'SORIA, MIRNA NATALIA': 'mirnanatalia.soria@vaneduc.edu.ar',
       'TORRES, MAURICIO LEONARDO': 'mauricio.torres@vaneduc.edu.ar',
-      'UGOLINI, FLORENCIA ANDREA': 'florencia.ugolini@vaneduc.edu.ar',
+      'UGOLINI, FLORENCIA': 'florencia.ugolini@uai.edu.ar',
       'WITTENBERG, FLORENCIA': 'florencia.witemberg@vaneduc.edu.ar',
       'ZÁRATE, NICOLÁS': 'nicolas.zarate@vaneduc.edu.ar'
     };
 
     const DIRECCION_SURNAMES = ['BETTIGA', 'COCIGLIO', 'SORIA', 'TORRES'];
+    const DOE_SURNAMES = ['PAOLUCCI', 'UGOLINI'];
     const REF_PRECEPTORES_SURNAMES = ['ANGELUCCI'];
     const PRECEPTOR_SURNAMES = ['CARULLO', 'CASTRO', 'CORREA', 'LUNA', 'DISTEFANO', 'DACRUZ'];
 
@@ -1219,6 +1266,7 @@
     function getUserRoleByEmail(email) {
       const localPart = normalizeAlpha(String(email || '').split('@')[0]);
       if (DIRECCION_SURNAMES.some(s => localPart.includes(s))) return 'DIRECCION';
+      if (DOE_SURNAMES.some(s => localPart.includes(s))) return 'DOE';
       if (REF_PRECEPTORES_SURNAMES.some(s => localPart.includes(s))) return 'REF_PRECEPTORES';
       if (PRECEPTOR_SURNAMES.some(s => localPart.includes(s))) return 'PRECEPTOR';
       return 'DOCENTE';
@@ -1226,17 +1274,22 @@
 
     function getRoleLabel(role) {
       if (role === 'DIRECCION') return 'Modo Dirección';
+      if (role === 'DOE') return 'Modo DOE';
       if (role === 'REF_PRECEPTORES') return 'Modo Ref. de Preceptores';
       if (role === 'PRECEPTOR') return 'Modo Preceptor';
       return 'Modo Docente';
     }
 
     function canViewAllSchool() {
-      return activeUserRole === 'DIRECCION' || activeUserRole === 'REF_PRECEPTORES' || activeUserRole === 'PRECEPTOR';
+      return activeUserRole === 'DIRECCION' || activeUserRole === 'DOE' || activeUserRole === 'REF_PRECEPTORES' || activeUserRole === 'PRECEPTOR';
     }
 
     function canManageRosters() {
       return activeUserRole === 'DIRECCION' || activeUserRole === 'REF_PRECEPTORES';
+    }
+
+    function isDoeOnlyRole() {
+      return activeUserRole === 'DOE';
     }
 
     function getAllowedCoursesForCurrentUser() {
@@ -1281,7 +1334,15 @@
     }
 
     function goBackOneStep() {
-      if (navHistory.length === 0) return;
+      if (navHistory.length === 0) {
+        if (selectedCurso && !isDoeOnlyRole()) {
+          selectedCurso = '';
+          selectedEspacio = '';
+          courseViewMode = 'home';
+          renderCargaView();
+        }
+        return;
+      }
       const prev = navHistory.pop();
       updateBackButtonUI();
 
@@ -1293,7 +1354,7 @@
       activeStudentPeriodTab = prev.studentPeriod || 'DIC';
       editingPlanesStudentId = null;
 
-      switchTab(prev.tab || 'carga', false);
+      switchTab(prev.tab || (isDoeOnlyRole() ? 'alumno' : 'carga'), false);
     }
 
     const DEFAULT_COURSE_ROSTERS = {
@@ -1433,13 +1494,14 @@
     let selectedDocente = 'ALL';
     let selectedCurso = '';
     let selectedEspacio = '';
-    let courseViewMode = 'home'; // 'home' | 'empty' | 'wizard' | 'overview'
+    let courseViewMode = 'home';
     let activeWizardStep = 1;
     let wiz3DraftPlanes = { 1: [], 2: [], 3: [], 4: [] };
     let expandedStudentId = null;
     let editingPlanesStudentId = null;
     let activeStudentPeriodTab = 'DIC';
     let selectedStudentProfile = '';
+    let selectedLegajoCourseFilter = 'ALL';
     let modalCoDocentes = [];
     let pendingDeleteStudentId = null;
     let gasPushTimer = null;
@@ -1584,7 +1646,6 @@
       const allowedCourses = getAllowedCoursesForCurrentUser();
       const map = new Map();
 
-      // 1. Desde registros de estudiantes
       appState.records.forEach(r => {
         if (allowedCourses && !allowedCourses.includes(r.curso)) return;
         if (selectedDocente && selectedDocente !== 'ALL' && !isDocenteAssignedToRecord(r, selectedDocente)) return;
@@ -1595,7 +1656,6 @@
         getRecordDocentes(r).forEach(d => entry.docentes.add(d));
       });
 
-      // 2. Desde cursos creados (aunque todavía estén vacíos)
       if (appState.courseConfigs) {
         Object.entries(appState.courseConfigs).forEach(([key, cfg]) => {
           if (!cfg || !cfg.curso || !cfg.espacio) return;
@@ -1621,12 +1681,7 @@
       editingPlanesStudentId = null;
       document.getElementById('edit-course-drawer')?.classList.add('hidden');
       document.getElementById('confirm-delete-course-banner')?.classList.add('hidden');
-
-      if (isCourseEmpty(curso, espacio)) {
-        courseViewMode = 'empty';
-      } else {
-        courseViewMode = 'overview';
-      }
+      courseViewMode = isCourseEmpty(curso, espacio) ? 'empty' : 'overview';
       renderCargaView();
     }
 
@@ -1644,9 +1699,7 @@
       pushNavState();
       activeWizardStep = stepNum;
       courseViewMode = 'wizard';
-      if (stepNum === 3) {
-        wiz3DraftPlanes = { 1: [], 2: [], 3: [], 4: [] };
-      }
+      if (stepNum === 3) wiz3DraftPlanes = { 1: [], 2: [], 3: [], 4: [] };
       renderCargaView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1660,7 +1713,11 @@
     }
 
     function switchTab(tab, recordHistory = true) {
-      if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) tab = 'carga';
+      if (isDoeOnlyRole() && tab !== 'alumno' && tab !== 'estadisticas') {
+        tab = 'alumno';
+      } else if (!canViewAllSchool() && (tab === 'alumno' || tab === 'sync')) {
+        tab = 'carga';
+      }
       if (recordHistory && currentTab !== tab) pushNavState();
       currentTab = tab;
 
@@ -1755,9 +1812,7 @@
       const targetDoc = (selectedDocente && selectedDocente !== 'ALL') ? selectedDocente : loggedTeacher;
       const surname = targetDoc ? String(targetDoc).split(',')[0].trim() : '';
 
-      if (heading) {
-        heading.textContent = surname ? `¡HOLA PROF. ${surname}!` : '¡HOLA!';
-      }
+      if (heading) heading.textContent = surname ? `¡HOLA PROF. ${surname}!` : '¡HOLA!';
       if (subtitle) {
         subtitle.textContent = (selectedDocente === 'ALL' && canViewAllSchool())
           ? `Vista institucional (${getRoleLabel(activeUserRole)}). Seleccioná un curso para ver su seguimiento.`
@@ -1905,7 +1960,6 @@
         }).join('');
       }
 
-      // Resumen de fechas cargadas en el Paso 2
       const dicFechas = [1, 2, 3, 4, 5, 6].map(c => getClaseFecha('DIC', c)).filter(Boolean).map(formatShortDate);
       const febFechas = [1, 2, 3, 4, 5, 6].map(c => getClaseFecha('FEB', c)).filter(Boolean).map(formatShortDate);
       if (fechasPrevEl) {
@@ -1969,16 +2023,10 @@
       const customVal = normalizeStudentName(document.getElementById('wiz3-custom-student')?.value || '');
       const stName = customVal || selVal;
 
-      if (!stName) {
-        showToast('Elegí un estudiante del desplegable o escribí su nombre', 'warning');
-        return;
-      }
+      if (!stName) { showToast('Elegí un estudiante del desplegable o escribí su nombre', 'warning'); return; }
 
       const exists = appState.records.find(r => r.curso === selectedCurso && r.espacio === selectedEspacio && normalizeStudentName(r.estudiante) === normalizeStudentName(stName));
-      if (exists) {
-        showToast('Este estudiante ya está agregado en el curso', 'warning');
-        return;
-      }
+      if (exists) { showToast('Este estudiante ya está agregado en el curso', 'warning'); return; }
 
       const cfg = appState.courseConfigs && appState.courseConfigs[getSpaceKey()];
       const existingSpaceRecs = getFilteredRecords();
@@ -1991,17 +2039,9 @@
       const draftCopy = JSON.parse(JSON.stringify(wiz3DraftPlanes));
       const newRec = normalizeRecord({
         id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        curso: selectedCurso,
-        espacio: selectedEspacio,
-        docente: titular,
-        docentes: team,
-        estudiante: stName,
-        planesPendientes: draftCopy,
-        encuentros: createEmptyEncuentros(),
-        cierreDic: '',
-        cierreFeb: '',
-        califDefinitiva: '',
-        updatedAt: Date.now()
+        curso: selectedCurso, espacio: selectedEspacio, docente: titular, docentes: team,
+        estudiante: stName, planesPendientes: draftCopy, encuentros: createEmptyEncuentros(),
+        cierreDic: '', cierreFeb: '', califDefinitiva: '', updatedAt: Date.now()
       });
       newRec.contenidos = buildContenidosLabel(newRec);
 
@@ -2056,6 +2096,13 @@
       renderOverviewStudentsList();
     }
 
+    function saveSingleClassCard(recId, inst, cNum) {
+      const rec = appState.records.find(r => r.id === recId);
+      if (rec) saveState(rec);
+      renderOverviewStudentsList();
+      showToast(`Clase ${cNum} (${inst === 'DIC' ? 'Diciembre' : 'Febrero'}) guardada`);
+    }
+
     function renderOverviewStudentsList() {
       const container = document.getElementById('students-cards-container');
       const countBadge = document.getElementById('overview-students-count');
@@ -2089,7 +2136,6 @@
         const prevSurname = prevStudent ? String(prevStudent.estudiante || '').split(',')[0].trim() : '';
         const nextSurname = nextStudent ? String(nextStudent.estudiante || '').split(',')[0].trim() : '';
 
-        // Resumen de asistencia rápida
         const dicP = [1, 2, 3, 4, 5, 6].filter(c => rec.encuentros?.[`DIC_${c}`]?.asistencia === 'Presente').length;
         const febP = [1, 2, 3, 4, 5, 6].filter(c => rec.encuentros?.[`FEB_${c}`]?.asistencia === 'Presente').length;
 
@@ -2123,23 +2169,31 @@
           });
         }
 
-        // Recorrido clase por clase (1 a 6) de la instancia activa (DIC o FEB)
         const inst = activeStudentPeriodTab;
         const clasesCardsHtml = [1, 2, 3, 4, 5, 6].map(cNum => {
           const encKey = `${inst}_${cNum}`;
           const enc = (rec.encuentros && rec.encuentros[encKey]) || { asistencia: '', avance: '', planTrabajado: '', nota: '', obs: '' };
           const fechaIso = getClaseFecha(inst, cNum);
           const fechaTag = fechaIso ? formatShortDate(fechaIso) : 'Sin fecha';
+          const isClassFilled = Boolean(enc.asistencia || enc.avance || enc.planTrabajado || enc.nota);
 
           const workOpts = [...selectableWorkOptions];
           if (enc.planTrabajado && !workOpts.includes(enc.planTrabajado)) workOpts.unshift(enc.planTrabajado);
 
           return `
-            <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div class="rounded-2xl border transition p-3.5 space-y-2.5 ${
+              isClassFilled
+                ? 'bg-emerald-50/75 border-emerald-300/90 shadow-2xs'
+                : 'bg-white border-slate-200'
+            }">
+              <div class="flex items-center justify-between border-b ${isClassFilled ? 'border-emerald-200/70' : 'border-slate-100'} pb-2">
                 <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-lg ${inst === 'DIC' ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-emerald-900'} text-xs font-extrabold">
-                    Clase ${cNum}
+                  <span class="px-2 py-0.5 rounded-lg ${
+                    isClassFilled
+                      ? 'bg-emerald-600 text-white'
+                      : (inst === 'DIC' ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-emerald-900')
+                  } text-xs font-extrabold">
+                    ${isClassFilled ? '✓ ' : ''}Clase ${cNum}
                   </span>
                   <span class="text-xs font-bold text-slate-600"><i class="fa-regular fa-calendar mr-1"></i>${fechaTag}</span>
                 </div>
@@ -2153,38 +2207,51 @@
                     class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       enc.asistencia === st
                         ? (st === 'Presente' ? 'bg-emerald-600 text-white border-emerald-600' : st === 'Ausente' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500')
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        : 'bg-white/90 text-slate-700 border-slate-200 hover:bg-slate-50'
                     }">
                     ${st === 'Presente' ? '✓ Presente' : st === 'Ausente' ? '✕ Ausente' : 'Justif.'}
                   </button>
                 `).join('')}
               </div>
 
-              <!-- Trabajo: Con avance / Logrado / Sin avance -->
+              <!-- Trabajo -->
               <div class="grid grid-cols-3 gap-1.5">
                 ${['Con avance', 'Logrado', 'Sin avance'].map(av => `
                   <button type="button" onclick="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'avance', '${av}')"
                     class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
-                      enc.avance === av ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      enc.avance === av ? 'bg-brand-600 text-white border-brand-600' : 'bg-white/90 text-slate-700 border-slate-200 hover:bg-slate-50'
                     }">
                     ${av}
                   </button>
                 `).join('')}
               </div>
 
-              <!-- Contenido trabajado + Nota del día (1 a 10) opcional -->
+              <!-- Contenido trabajado + Nota del día opcional -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'planTrabajado', this.value)"
-                  class="sm:col-span-2 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                  class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
                   <option value="">Plan / Contenido trabajado...</option>
                   ${workOpts.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${enc.planTrabajado === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                 </select>
                 <select onchange="updateEncuentroField('${rec.id}', '${inst}', ${cNum}, 'nota', this.value)"
-                  class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none"
+                  class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-brand-500 focus:outline-none"
                   title="Nota del día (opcional)">
                   <option value="">Nota día (opc.)</option>
                   ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${String(enc.nota) === String(n) ? 'selected' : ''}>Nota: ${n}</option>`).join('')}
                 </select>
+              </div>
+
+              <!-- Botón Guardar directo debajo de cada clase -->
+              <div class="pt-1 flex justify-end">
+                <button type="button" onclick="saveSingleClassCard('${rec.id}', '${inst}', ${cNum})"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
+                    isClassFilled
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs'
+                      : 'bg-brand-600 hover:bg-brand-700 text-white'
+                  }">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  <span>Guardar</span>
+                </button>
               </div>
             </div>
           `;
@@ -2192,7 +2259,6 @@
 
         return `
           <div id="student-card-${rec.id}" class="rounded-2xl border ${isExpanded ? 'border-brand-500 ring-2 ring-brand-500/15 bg-slate-50/40' : 'border-slate-200 bg-white'} overflow-hidden transition">
-            <!-- Fila compacta del estudiante -->
             <div onclick="toggleExpandStudent('${rec.id}')" class="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50">
               <div class="flex items-start gap-3 min-w-0 flex-1">
                 <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
@@ -2214,10 +2280,8 @@
               </span>
             </div>
 
-            <!-- Recorrido expandido del estudiante -->
             ${isExpanded ? `
               <div class="p-4 pt-2 border-t border-slate-200/80 space-y-4">
-                <!-- Planes adeudados (editable) -->
                 <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-800">
@@ -2263,7 +2327,6 @@
                   `}
                 </div>
 
-                <!-- Selector de Instancia para ver el recorrido clase por clase -->
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Recorrido por Clase (con fecha)</span>
                   <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
@@ -2278,7 +2341,6 @@
                   </div>
                 </div>
 
-                <!-- Grilla de las 6 clases fechadas -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   ${clasesCardsHtml}
                 </div>
@@ -2286,7 +2348,6 @@
                 <!-- Cierres Diciembre / Febrero y Calificación Definitiva -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <!-- Cierre Diciembre -->
                     <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-2">
                       <span class="text-xs font-extrabold text-indigo-950">Cierre Diciembre:</span>
                       <div class="flex items-center gap-1.5">
@@ -2304,7 +2365,6 @@
                       </div>
                     </div>
 
-                    <!-- Cierre Febrero -->
                     <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex flex-wrap items-center justify-between gap-2">
                       <span class="text-xs font-extrabold text-emerald-950">Cierre Febrero:</span>
                       <div class="flex items-center gap-1.5">
@@ -2323,7 +2383,6 @@
                     </div>
                   </div>
 
-                  <!-- Calificación Definitiva -->
                   <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs text-slate-500">
                       ${rec.cierreDic === 'EP' && !rec.cierreFeb ? 'En proceso (EP en Diciembre) · Se define en Febrero' : 'Resultado definitivo del período'}
@@ -2338,7 +2397,6 @@
                   </div>
                 </div>
 
-                <!-- Acciones y Navegación entre Estudiantes -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <button type="button" onclick="openQuickAvisoForStudent('${rec.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">
                     <i class="fa-solid fa-bell"></i> Dar Aviso
@@ -2386,18 +2444,12 @@
       }).join('');
     }
 
-    function setStudentPeriodTab(inst) {
-      pushNavState();
-      activeStudentPeriodTab = inst;
-      renderOverviewStudentsList();
-    }
+    function setStudentPeriodTab(inst) { pushNavState(); activeStudentPeriodTab = inst; renderOverviewStudentsList(); }
 
     function toggleExpandStudent(id) {
       pushNavState();
-      if (expandedStudentId === id) {
-        expandedStudentId = null;
-        editingPlanesStudentId = null;
-      } else {
+      if (expandedStudentId === id) { expandedStudentId = null; editingPlanesStudentId = null; }
+      else {
         expandedStudentId = id;
         const rec = appState.records.find(r => r.id === id);
         editingPlanesStudentId = rec && !buildContenidosLabel(rec) ? id : null;
@@ -2405,19 +2457,13 @@
       renderOverviewStudentsList();
     }
 
-    function toggleEditStudentPlanes(id) {
-      editingPlanesStudentId = editingPlanesStudentId === id ? null : id;
-      renderOverviewStudentsList();
-    }
+    function toggleEditStudentPlanes(id) { editingPlanesStudentId = editingPlanesStudentId === id ? null : id; renderOverviewStudentsList(); }
 
     function saveAndCloseStudentCard(recId) {
       const rec = appState.records.find(r => r.id === recId);
       if (rec) saveState(rec);
-      pushNavState();
-      editingPlanesStudentId = null;
-      expandedStudentId = null;
-      renderOverviewStudentsList();
-      showToast('Cambios del estudiante guardados');
+      pushNavState(); editingPlanesStudentId = null; expandedStudentId = null;
+      renderOverviewStudentsList(); showToast('Cambios del estudiante guardados');
     }
 
     function goToAdjacentStudent(recId, delta) {
@@ -2430,8 +2476,7 @@
       const currentIdx = filtered.findIndex(r => r.id === recId);
       const targetIdx = currentIdx + delta;
 
-      pushNavState();
-      editingPlanesStudentId = null;
+      pushNavState(); editingPlanesStudentId = null;
       if (targetIdx >= 0 && targetIdx < filtered.length) {
         const targetStudent = filtered[targetIdx];
         expandedStudentId = targetStudent.id;
@@ -2443,8 +2488,7 @@
         }, 60);
         showToast(`Guardado · ${targetStudent.estudiante.split(',')[0]}`);
       } else {
-        expandedStudentId = null;
-        renderOverviewStudentsList();
+        expandedStudentId = null; renderOverviewStudentsList();
         showToast('Todos los estudiantes de la lista completados');
       }
     }
@@ -2462,28 +2506,14 @@
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
-    // ==================== REGLA PEDAGÓGICA: CALIFICACIÓN DEFINITIVA ====================
     function updateAutomaticCalifDefinitiva(rec) {
       const notaDicNum = Number(rec.cierreDic);
       const notaFebNum = Number(rec.cierreFeb);
       const pendientes = buildContenidosLabel(rec);
 
-      // 1. Si finalizó en Diciembre con nota 6 a 10 -> Finalizado (Nota)
-      if (!isNaN(notaDicNum) && notaDicNum >= 6 && notaDicNum <= 10) {
-        rec.califDefinitiva = `Finalizado (${notaDicNum})`;
-        return;
-      }
-      // 2. Si finalizó en Febrero con nota 6 a 10 -> Finalizado (Nota)
-      if (!isNaN(notaFebNum) && notaFebNum >= 6 && notaFebNum <= 10) {
-        rec.califDefinitiva = `Finalizado (${notaFebNum})`;
-        return;
-      }
-      // 3. Si cerró EP en Febrero -> ADEUDA (Planes/Ítems)
-      if (rec.cierreFeb === 'EP') {
-        rec.califDefinitiva = pendientes ? `ADEUDA (${pendientes})` : 'ADEUDA';
-        return;
-      }
-      // 4. Si cerró EP en Diciembre pero todavía no cerró Febrero -> NO se replica EP en Definitiva (queda vacío)
+      if (!isNaN(notaDicNum) && notaDicNum >= 6 && notaDicNum <= 10) { rec.califDefinitiva = `Finalizado (${notaDicNum})`; return; }
+      if (!isNaN(notaFebNum) && notaFebNum >= 6 && notaFebNum <= 10) { rec.califDefinitiva = `Finalizado (${notaFebNum})`; return; }
+      if (rec.cierreFeb === 'EP') { rec.califDefinitiva = pendientes ? `ADEUDA (${pendientes})` : 'ADEUDA'; return; }
       rec.califDefinitiva = '';
     }
 
@@ -2578,16 +2608,14 @@
       if (!planes[planNum]) planes[planNum] = { titulo: `Plan ${planNum}`, items: [] };
       planes[planNum].items.push(val);
       inp.value = '';
-      saveState();
-      renderPlanesEditor();
+      saveState(); renderPlanesEditor();
     }
 
     function removePlanItem(planNum, idx) {
       const planes = getSpacePlanes();
       if (planes[planNum] && Array.isArray(planes[planNum].items)) {
         planes[planNum].items.splice(idx, 1);
-        saveState();
-        renderPlanesEditor();
+        saveState(); renderPlanesEditor();
       }
     }
 
@@ -2596,8 +2624,7 @@
       const sourceKey = sel ? sel.value : '';
       if (!sourceKey || !appState.planes || !appState.planes[sourceKey]) return;
       appState.planes[getSpaceKey()] = JSON.parse(JSON.stringify(appState.planes[sourceKey]));
-      saveState();
-      renderPlanesEditor();
+      saveState(); renderPlanesEditor();
       showToast('Planes duplicados correctamente');
     }
 
@@ -2634,8 +2661,7 @@
       const key = `${getSpaceKey()}__${inst}_${claseNum}`;
       if (!appState.fechasClases) appState.fechasClases = {};
       appState.fechasClases[key] = val;
-      saveState();
-      renderFechasStepEditor();
+      saveState(); renderFechasStepEditor();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2665,8 +2691,7 @@
       pp[planNum] = (pp[planNum] || []).includes('COMPLETO') ? [] : ['COMPLETO'];
       rec.contenidos = buildContenidosLabel(rec);
       updateAutomaticCalifDefinitiva(rec);
-      saveState(rec);
-      renderOverviewStudentsList();
+      saveState(rec); renderOverviewStudentsList();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2681,8 +2706,7 @@
       pp[planNum] = current;
       rec.contenidos = buildContenidosLabel(rec);
       updateAutomaticCalifDefinitiva(rec);
-      saveState(rec);
-      renderOverviewStudentsList();
+      saveState(rec); renderOverviewStudentsList();
       if (currentTab === 'planilla') renderPlanillaView();
     }
 
@@ -2701,8 +2725,7 @@
       deletedRecordIds.add(recId);
       appState.records = appState.records.filter(r => r.id !== recId);
       if (window.__cloudBridge && window.__cloudBridge.ready) window.__cloudBridge.deleteRecord(recId);
-      saveState();
-      pendingDeleteStudentId = null;
+      saveState(); pendingDeleteStudentId = null;
       if (expandedStudentId === recId) expandedStudentId = null;
       if (courseViewMode === 'wizard' && activeWizardStep === 3) renderWizardStep3();
       if (courseViewMode === 'overview') renderOverviewStudentsList();
@@ -2778,9 +2801,7 @@
         r.docentes = docs;
       });
 
-      saveState();
-      renderActiveCourseHeader();
-      renderEditCourseDrawer();
+      saveState(); renderActiveCourseHeader(); renderEditCourseDrawer();
       showToast(`${newDoc} sumado/a al equipo`);
     }
 
@@ -2793,9 +2814,7 @@
         const docs = getRecordDocentes(r).filter(d => d !== docToRemove);
         if (docs.length > 0) { r.docente = docs[0]; r.docentes = docs; }
       });
-      saveState();
-      renderActiveCourseHeader();
-      renderEditCourseDrawer();
+      saveState(); renderActiveCourseHeader(); renderEditCourseDrawer();
       showToast(`Se quitó a ${docToRemove}`, 'info');
     }
 
@@ -2826,11 +2845,8 @@
       if (appState.planes) delete appState.planes[key];
       if (appState.courseConfigs) delete appState.courseConfigs[key];
 
-      selectedCurso = '';
-      selectedEspacio = '';
-      courseViewMode = 'home';
-      saveState();
-      renderCargaView();
+      selectedCurso = ''; selectedEspacio = ''; courseViewMode = 'home';
+      saveState(); renderCargaView();
       showToast(`Curso ${targetCurso} · ${targetEspacio} eliminado`, 'info');
     }
 
@@ -2857,8 +2873,7 @@
         }
       }
 
-      modalCoDocentes = [];
-      renderModalCoDocentesList();
+      modalCoDocentes = []; renderModalCoDocentesList();
       if (coPicker) coPicker.innerHTML = `<option value="">Seleccionar colega...</option>` + DOCENTES_DB.map(d => `<option value="${d}">${d}</option>`).join('');
       onModalCursoChange();
       modal.classList.remove('hidden');
@@ -2878,9 +2893,7 @@
       const titular = document.getElementById('modal-docente')?.value;
       const val = picker?.value || '';
       if (!val || val === titular || modalCoDocentes.includes(val)) return;
-      modalCoDocentes.push(val);
-      picker.value = '';
-      renderModalCoDocentesList();
+      modalCoDocentes.push(val); picker.value = ''; renderModalCoDocentesList();
     }
 
     function removeModalCoDocente(doc) { modalCoDocentes = modalCoDocentes.filter(d => d !== doc); renderModalCoDocentesList(); }
@@ -2915,8 +2928,7 @@
     function onPlanillaCourseSelectChange(val) {
       if (!val) return;
       const [c, e] = val.split('__');
-      selectedCurso = c;
-      selectedEspacio = e;
+      selectedCurso = c; selectedEspacio = e;
       renderPlanillaView();
     }
 
@@ -3080,16 +3092,46 @@
       showToast(`Excel descargado con ${groups.size} pestaña(s)`);
     }
 
-    // ==================== LEGAJO, ESTADÍSTICAS, AVISOS Y NÓMINA ====================
+    // ==================== LEGAJO POR ESTUDIANTE CON FILTRO POR CURSO Y ESTADÍSTICAS ====================
+    function onLegajoCourseFilterChange() {
+      selectedLegajoCourseFilter = document.getElementById('student-legajo-course-filter')?.value || 'ALL';
+      selectedStudentProfile = '';
+      renderStudentSelectorList();
+      renderStudentProfile();
+    }
+
     function renderStudentSelectorList() {
       const sel = document.getElementById('student-global-select');
+      const courseSel = document.getElementById('student-legajo-course-filter');
       const filter = (document.getElementById('student-global-search')?.value || '').trim().toLowerCase();
       if (!sel) return;
+
       const allowed = getAllowedCoursesForCurrentUser();
-      const recs = appState.records.filter(r => !allowed || allowed.includes(r.curso));
-      const names = [...new Set(recs.map(r => r.estudiante))].sort((a, b) => a.localeCompare(b, 'es')).filter(n => !filter || n.toLowerCase().includes(filter));
-      if (!selectedStudentProfile && names.length > 0) selectedStudentProfile = names[0];
-      sel.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}" ${n === selectedStudentProfile ? 'selected' : ''}>${n}</option>`).join('');
+      const baseRecs = appState.records.filter(r => !allowed || allowed.includes(r.curso));
+
+      if (courseSel) {
+        const availableCourses = [...new Set([...Object.keys(COURSE_ROSTERS), ...baseRecs.map(r => r.curso)])]
+          .filter(c => !allowed || allowed.includes(c));
+        courseSel.innerHTML = `<option value="ALL" ${selectedLegajoCourseFilter === 'ALL' ? 'selected' : ''}>Todos los cursos (${availableCourses.length})</option>` +
+          availableCourses.map(c => `<option value="${c}" ${selectedLegajoCourseFilter === c ? 'selected' : ''}>Curso ${c}</option>`).join('');
+      }
+
+      const courseFilteredRecs = selectedLegajoCourseFilter !== 'ALL'
+        ? baseRecs.filter(r => r.curso === selectedLegajoCourseFilter)
+        : baseRecs;
+
+      const names = [...new Set(courseFilteredRecs.map(r => r.estudiante))]
+        .sort((a, b) => a.localeCompare(b, 'es'))
+        .filter(n => !filter || n.toLowerCase().includes(filter));
+
+      if ((!selectedStudentProfile || !names.includes(selectedStudentProfile)) && names.length > 0) {
+        selectedStudentProfile = names[0];
+      } else if (names.length === 0) {
+        selectedStudentProfile = '';
+      }
+
+      sel.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}" ${n === selectedStudentProfile ? 'selected' : ''}>${n}</option>`).join('') ||
+        `<option value="">Sin estudiantes cargados en este filtro</option>`;
     }
 
     function selectStudentProfile(name) { selectedStudentProfile = name; renderStudentProfile(); }
@@ -3097,9 +3139,166 @@
     function renderStudentProfile() {
       const box = document.getElementById('student-profile-container');
       if (!box) return;
-      if (!selectedStudentProfile) { box.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-xs text-slate-500">Seleccioná un estudiante para ver su legajo consolidado.</div>`; return; }
-      const recs = appState.records.filter(r => r.estudiante === selectedStudentProfile);
-      box.innerHTML = `<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4"><div class="border-b border-slate-200 pb-3"><h3 class="font-display font-extrabold text-slate-900 text-base">${selectedStudentProfile}</h3><p class="text-xs text-slate-500">Trayectoria consolidada del Período de Apoyo y Acompañamiento 2026/27</p></div><div class="space-y-3">${recs.map(r => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-xs text-brand-900">${r.curso} · ${r.espacio}</span><span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200">${r.califDefinitiva || (r.cierreDic === 'EP' ? 'EP (Pasa a Febrero)' : 'En seguimiento')}</span></div><p class="text-xs text-slate-600"><strong>Adeuda:</strong> ${buildContenidosLabel(r) || 'Sin detalle'}</p><p class="text-[11px] text-slate-500"><strong>Docente(s):</strong> ${getRecordDocentes(r).join(' / ')}</p></div>`).join('')}</div></div>`;
+      if (!selectedStudentProfile) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">Seleccioná un curso o estudiante para visualizar su legajo y estadísticas individuales.</div>`;
+        return;
+      }
+
+      const recs = appState.records.filter(r => r.estudiante === selectedStudentProfile && (selectedLegajoCourseFilter === 'ALL' || r.curso === selectedLegajoCourseFilter));
+      const cursosDelAlumno = [...new Set(recs.map(r => r.curso))].join(', ');
+
+      // Cálculo de estadísticas individuales del estudiante
+      let totalClasesConAsistencia = 0;
+      let totalPresentes = 0;
+      let totalAusentes = 0;
+      let dicPresentes = 0;
+      let febPresentes = 0;
+
+      recs.forEach(r => {
+        ['DIC', 'FEB'].forEach(inst => {
+          [1, 2, 3, 4, 5, 6].forEach(c => {
+            const st = r.encuentros?.[`${inst}_${c}`]?.asistencia || '';
+            if (st) {
+              totalClasesConAsistencia++;
+              if (st === 'Presente') {
+                totalPresentes++;
+                if (inst === 'DIC') dicPresentes++;
+                if (inst === 'FEB') febPresentes++;
+              } else if (st === 'Ausente') {
+                totalAusentes++;
+              }
+            }
+          });
+        });
+      });
+
+      const pctAsistencia = totalClasesConAsistencia > 0 ? Math.round((totalPresentes / totalClasesConAsistencia) * 100) : 0;
+
+      const materiasAdeudaInicial = recs.map(r => ({
+        espacio: r.espacio,
+        curso: r.curso,
+        contenidos: buildContenidosLabel(r) || 'Contenidos sin detallar'
+      }));
+
+      const materiasAprobadas = recs.filter(r => (r.califDefinitiva || '').startsWith('Finalizado'));
+      const materiasAdeudaPostFebrero = recs.filter(r => (r.califDefinitiva || '').startsWith('ADEUDA'));
+      const materiasEnProcesoFeb = recs.filter(r => !r.califDefinitiva);
+
+      box.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+          <!-- Encabezado Legajo -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                Legajo Individual · Curso ${cursosDelAlumno}
+              </span>
+              <h3 class="font-display font-extrabold text-slate-900 text-lg sm:text-xl">${selectedStudentProfile}</h3>
+              <p class="text-xs text-slate-500">Período de Apoyo y Acompañamiento 2026/27 · Colegio E. Echeverría</p>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-display font-extrabold text-brand-700">${pctAsistencia}%</div>
+              <div class="text-[11px] font-semibold text-slate-500">Asistencia Global (${totalPresentes}/${totalClasesConAsistencia} clases)</div>
+            </div>
+          </div>
+
+          <!-- KPIs Estadísticos del Estudiante -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl p-3.5 border border-sky-200 bg-sky-50/70">
+              <div class="text-xl font-display font-extrabold text-sky-900">${totalPresentes} P · ${totalAusentes} A</div>
+              <div class="text-[11px] font-bold text-sky-800">Asistencia (Dic: ${dicPresentes} · Feb: ${febPresentes})</div>
+            </div>
+            <div class="rounded-2xl p-3.5 border border-brand-200 bg-brand-50/70">
+              <div class="text-xl font-display font-extrabold text-brand-900">${materiasAdeudaInicial.length}</div>
+              <div class="text-[11px] font-bold text-brand-800">Materias en Apoyo (Adeuda)</div>
+            </div>
+            <div class="rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/70">
+              <div class="text-xl font-display font-extrabold text-emerald-900">${materiasAprobadas.length}</div>
+              <div class="text-[11px] font-bold text-emerald-800">Materias Aprobadas (Finalizadas)</div>
+            </div>
+            <div class="rounded-2xl p-3.5 border border-rose-200 bg-rose-50/70">
+              <div class="text-xl font-display font-extrabold text-rose-900">${materiasAdeudaPostFebrero.length}</div>
+              <div class="text-[11px] font-bold text-rose-800">Adeuda Post-Febrero (Definitiva)</div>
+            </div>
+          </div>
+
+          <!-- Bloques Analíticos: Qué adeudaba vs Qué resulta después de Febrero -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Bloque 1: Materias y contenidos que adeudaba al iniciar -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
+              <h4 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-brand-600"></i>
+                <span>Materias y Contenidos Adeudados (Inicio PAA)</span>
+              </h4>
+              <div class="space-y-2">
+                ${materiasAdeudaInicial.map(m => `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+                    <div class="font-bold text-slate-800">${m.espacio} (${m.curso})</div>
+                    <div class="text-slate-600 mt-0.5">${m.contenidos}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Bloque 2: Resultado después de Febrero (Aprobadas vs Adeudadas Definitivas) -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
+              <h4 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-flag-checkered text-indigo-600"></i>
+                <span>Resultado Definitivo Post-Febrero</span>
+              </h4>
+              <div class="space-y-2">
+                ${materiasAprobadas.map(r => `
+                  <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-emerald-950">${r.espacio} (${r.curso})</div>
+                      <div class="text-[11px] text-emerald-800">Acreditó: ${buildContenidosLabel(r) || 'Todos los contenidos'}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[11px] shrink-0">${r.califDefinitiva}</span>
+                  </div>
+                `).join('')}
+
+                ${materiasAdeudaPostFebrero.map(r => `
+                  <div class="p-2.5 rounded-xl bg-rose-50/90 border border-rose-200 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-rose-950">${r.espacio} (${r.curso})</span>
+                      <span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white font-extrabold text-[11px]">ADEUDA</span>
+                    </div>
+                    <div class="text-rose-800 font-medium">Contenidos pendientes: <strong>${buildContenidosLabel(r) || 'Sin especificar'}</strong></div>
+                  </div>
+                `).join('')}
+
+                ${materiasEnProcesoFeb.map(r => `
+                  <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-amber-950">${r.espacio} (${r.curso})</div>
+                      <div class="text-[11px] text-amber-800">${r.cierreDic === 'EP' ? 'EP en Diciembre · Continúa en Febrero' : 'En seguimiento sin cierre definitivo'}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-200 text-amber-950 font-bold text-[10px]">Pendiente</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Detalle cronológico completo por materia -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 class="font-display font-bold text-slate-800 text-xs uppercase tracking-wider">Detalle por Espacio Curricular</h4>
+            ${recs.map(r => `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-xs text-brand-900">${r.curso} · ${r.espacio}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-900 text-[11px] font-bold">Dic: ${r.cierreDic || '-'}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 text-[11px] font-bold">Feb: ${r.cierreFeb || '-'}</span>
+                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-slate-200 bg-slate-50">${r.califDefinitiva || 'Pendiente'}</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600"><strong>Adeuda:</strong> ${buildContenidosLabel(r) || 'Sin detalle'}</p>
+                <p class="text-[11px] text-slate-500"><strong>Docente(s):</strong> ${getRecordDocentes(r).join(' / ')}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function copyFamilyMessage() {
@@ -3148,7 +3347,7 @@
         const encVals = Object.values(r.encuentros || {});
         return encVals.filter(e => e.asistencia === 'Ausente').length >= 2 || encVals.filter(e => e.avance === 'Sin avance').length >= 2;
       });
-      alertsList.innerHTML = alerts.map(r => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-rose-900">${r.estudiante} (${r.curso})</div><div class="text-rose-700">${r.espacio} · Requiere seguimiento</div></div><button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Dar Aviso</button></div>`).join('') || `<p class="text-xs text-slate-400">No se registran alertas críticas de inasistencias.</p>`;
+      alertsList.innerHTML = alerts.map(r => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-rose-900">${r.estudiante} (${r.curso})</div><div class="text-rose-700">${r.espacio} · Requiere seguimiento</div></div>${!isDoeOnlyRole() ? `<button type="button" onclick="openQuickAvisoForStudent('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Dar Aviso</button>` : `<button type="button" onclick="selectedLegajoCourseFilter='${r.curso}';selectedStudentProfile='${r.estudiante.replace(/'/g, "\\'")}';switchTab('alumno')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold cursor-pointer">Ver Legajo</button>`}</div>`).join('') || `<p class="text-xs text-slate-400">No se registran alertas críticas de inasistencias.</p>`;
     }
 
     let currentAvisoTarget = 'DIRECCION';
@@ -3367,7 +3566,7 @@
       if (!matchedDoc) { showToast('Ingresá un correo institucional válido (@vaneduc.edu.ar o @uai.edu.ar)', 'error'); emailInput?.focus(); return; }
       applyAuthenticatedSession(matchedDoc, rawEmail);
       document.getElementById('access-gate-screen')?.classList.add('hidden');
-      showToast(`¡Hola Prof. ${matchedDoc.split(',')[0]}!`);
+      showToast(`¡Hola ${matchedDoc.split(',')[0]}! (${getRoleLabel(activeUserRole)})`);
     }
 
     function openLoginModal() {
@@ -3411,11 +3610,22 @@
       const btnDir = document.getElementById('btn-dual-DIRECCION');
       const btnDoc = document.getElementById('btn-dual-DOCENTE');
       const teacherFilterBox = document.getElementById('header-teacher-filter-box');
+
+      const tabCarga = document.getElementById('tab-btn-carga');
+      const tabPlanilla = document.getElementById('tab-btn-planilla');
+      const tabStats = document.getElementById('tab-btn-estadisticas');
+      const tabAviso = document.getElementById('tab-btn-aviso');
       const tabAlumno = document.getElementById('tab-btn-alumno');
       const tabSync = document.getElementById('tab-btn-sync');
+
+      const mobCarga = document.getElementById('mob-btn-carga');
+      const mobPlanilla = document.getElementById('mob-btn-planilla');
+      const mobStats = document.getElementById('mob-btn-estadisticas');
+      const mobAviso = document.getElementById('mob-btn-aviso');
       const mobAlumno = document.getElementById('mob-btn-alumno');
       const mobSync = document.getElementById('mob-btn-sync');
       const mobNav = document.getElementById('mobile-bottom-nav');
+
       const rosterActions = document.getElementById('roster-admin-actions');
       const adminEmailsCard = document.getElementById('admin-emails-card');
       const adminGasCard = document.getElementById('admin-gas-card');
@@ -3435,16 +3645,35 @@
         }
       }
 
+      const isDoe = isDoeOnlyRole();
       const showMacro = canViewAllSchool();
-      if (teacherFilterBox) { teacherFilterBox.classList.toggle('hidden', !showMacro); teacherFilterBox.classList.toggle('md:flex', showMacro); }
+
+      if (teacherFilterBox) {
+        teacherFilterBox.classList.toggle('hidden', !showMacro || isDoe);
+        teacherFilterBox.classList.toggle('md:flex', showMacro && !isDoe);
+      }
+
+      // Pestañas visibles según rol (DOE solo ve Legajo y Estadísticas/Alertas)
+      if (tabCarga) tabCarga.classList.toggle('hidden', isDoe);
+      if (tabPlanilla) tabPlanilla.classList.toggle('hidden', isDoe);
+      if (tabAviso) tabAviso.classList.toggle('hidden', isDoe);
+      if (tabStats) tabStats.classList.remove('hidden');
       if (tabAlumno) tabAlumno.classList.toggle('hidden', !showMacro);
-      if (tabSync) tabSync.classList.toggle('hidden', !showMacro);
+      if (tabSync) tabSync.classList.toggle('hidden', !showMacro || isDoe);
+
+      if (mobCarga) mobCarga.classList.toggle('hidden', isDoe);
+      if (mobPlanilla) mobPlanilla.classList.toggle('hidden', isDoe);
+      if (mobAviso) mobAviso.classList.toggle('hidden', isDoe);
+      if (mobStats) mobStats.classList.remove('hidden');
       if (mobAlumno) mobAlumno.classList.toggle('hidden', !showMacro);
-      if (mobSync) mobSync.classList.toggle('hidden', !showMacro);
+      if (mobSync) mobSync.classList.toggle('hidden', !showMacro || isDoe);
+
       if (mobNav) {
-        mobNav.className = showMacro
-          ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 h-16 z-30'
-          : 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 h-16 z-30';
+        mobNav.className = isDoe
+          ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-2 h-16 z-30'
+          : showMacro
+            ? 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-6 h-16 z-30'
+            : 'no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 h-16 z-30';
       }
 
       const isAdminRoster = canManageRosters();
@@ -3466,7 +3695,12 @@
       if (badgeEl) badgeEl.textContent = matchedDoc.split(',')[0];
       applyRolePermissionsUI();
       populateGlobalTeacherFilter();
-      renderCargaView();
+
+      if (isDoeOnlyRole()) {
+        switchTab('alumno', false);
+      } else {
+        switchTab('carga', false);
+      }
       renderRosterBadges();
     }
 
