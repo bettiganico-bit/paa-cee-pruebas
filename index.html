@@ -624,7 +624,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">O escribí Apellido y Nombre manualmente</label>
-                  <input type="text" id="wiz3-custom-student" placeholder="Ej.: PÉREZ, JUAN IGNACIO"
+                 <input type="text" id="wiz3-custom-student" oninput="onWiz3CustomStudentInput()" placeholder="Ej.: PÉREZ, JUAN IGNACIO"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
                 </div>
               </div>
@@ -1923,13 +1923,18 @@
       if (activeWizardStep === 3) renderWizardStep3();
     }
 
-    function renderWizardStep3() {
+   function renderWizardStep3() {
       const sel = document.getElementById('wiz3-student-select');
+      const customInp = document.getElementById('wiz3-custom-student');
       const picker = document.getElementById('wiz3-planes-picker');
       const addedListEl = document.getElementById('wiz3-added-students-list');
       const addedCountEl = document.getElementById('wiz3-added-count');
       const fechasPrevEl = document.getElementById('wiz3-fechas-preview');
       const finishLbl = document.getElementById('btn-finish-wizard-label');
+
+      // Capturamos lo que el docente tenía elegido antes de redibujar
+      const prevSelectedStudent = sel ? sel.value : '';
+      const prevCustomStudent = customInp ? customInp.value : '';
 
       if (finishLbl) finishLbl.textContent = `LISTO, VER CURSO (${selectedCurso} · ${selectedEspacio})`;
 
@@ -1940,6 +1945,13 @@
       if (sel) {
         sel.innerHTML = `<option value="">-- Elegir estudiante (${roster.length} disponibles) --</option>` +
           roster.map(st => `<option value="${st.replace(/"/g, '&quot;')}">${st}</option>`).join('');
+        if (prevSelectedStudent && roster.includes(prevSelectedStudent)) {
+          sel.value = prevSelectedStudent;
+        }
+      }
+
+      if (customInp && prevCustomStudent) {
+        customInp.value = prevCustomStudent;
       }
 
       const spacePlanes = getSpacePlanes(selectedCurso, selectedEspacio);
@@ -2021,6 +2033,14 @@
       if (customInp) customInp.value = '';
     }
 
+    function onWiz3CustomStudentInput() {
+      const sel = document.getElementById('wiz3-student-select');
+      const customInp = document.getElementById('wiz3-custom-student');
+      if (customInp && customInp.value.trim() && sel) {
+        sel.value = '';
+      }
+    }
+
     function toggleWiz3DraftComplete(planNum) {
       const curr = wiz3DraftPlanes[planNum] || [];
       wiz3DraftPlanes[planNum] = curr.includes('COMPLETO') ? [] : ['COMPLETO'];
@@ -2037,8 +2057,10 @@
     }
 
     function addStudentInWizard() {
-      const selVal = (document.getElementById('wiz3-student-select')?.value || '').trim();
-      const customVal = normalizeStudentName(document.getElementById('wiz3-custom-student')?.value || '');
+      const sel = document.getElementById('wiz3-student-select');
+      const customInp = document.getElementById('wiz3-custom-student');
+      const selVal = (sel?.value || '').trim();
+      const customVal = normalizeStudentName(customInp?.value || '');
       const stName = customVal || selVal;
 
       if (!stName) { showToast('Elegí un estudiante del desplegable o escribí su nombre', 'warning'); return; }
@@ -2067,12 +2089,11 @@
       saveState(newRec);
 
       wiz3DraftPlanes = { 1: [], 2: [], 3: [], 4: [] };
-      const customInp = document.getElementById('wiz3-custom-student');
+      if (sel) sel.value = '';
       if (customInp) customInp.value = '';
       renderWizardStep3();
       showToast(`${stName.split(',')[0]} agregado/a al curso`);
     }
-
     // ==================== VISTA GENERAL DEL CURSO (OVERVIEW) ====================
     function renderCourseOverview() {
       const planesSummaryEl = document.getElementById('overview-planes-summary');
