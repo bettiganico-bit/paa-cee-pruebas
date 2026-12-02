@@ -169,7 +169,7 @@
     @page { size: landscape; margin: 10mm; }
     @media print {
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 10px !important; height: auto !important; overflow: visible !important; }
-      header, nav, .no-print, #access-gate-screen, #toast-container, #backup-modal, #login-email-modal, #add-course-modal, section.hidden { display: none !important; }
+      header, nav, .no-print, #access-gate-screen, #toast-container, #backup-modal, #login-email-modal, #add-course-modal, #quick-guide-modal, section.hidden { display: none !important; }
       main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
       .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
       .min-w-\[820px\] { min-width: 0 !important; width: 100% !important; }
@@ -316,6 +316,12 @@
             <span id="cloud-sync-label" class="text-[11px] sm:text-xs font-bold text-emerald-300">Guardado</span>
           </button>
 
+          <!-- Botón Guía Rápida de Uso -->
+          <button type="button" onclick="openQuickGuideModal()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-ceeGold-400 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl border border-brand-600 transition cursor-pointer" title="Guía rápida paso a paso para docentes">
+            <i class="fa-solid fa-circle-question"></i>
+            <span class="hidden sm:inline">Guía</span>
+          </button>
+          
           <!-- Botón Descargar en Excel (.xlsx) -->
           <button type="button" onclick="exportTeacherExcelXLSX()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer" title="Descargar cursos y planillas en Excel (.xlsx)">
             <i class="fa-solid fa-file-excel"></i>
@@ -1167,6 +1173,75 @@
     </div>
   </div>
 
+  <!-- Modal Guía Rápida para Docentes -->
+  <div id="quick-guide-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-brand-900 text-white border-b-2 border-ceeGold-400 flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-circle-question text-ceeGold-400"></i>
+          <span>Guía Rápida de Uso · PAA 2026/27</span>
+        </h3>
+        <button onclick="closeQuickGuideModal()" class="text-brand-200 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto text-xs text-slate-700">
+        <!-- Bloque 1 -->
+        <div class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-200 space-y-1.5">
+          <div class="font-display font-extrabold text-brand-900 text-xs sm:text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs shrink-0">1</span>
+            <span>Armar un curso nuevo en 3 pasos</span>
+          </div>
+          <ul class="space-y-1 pl-8 list-disc text-slate-700">
+            <li>Tocá <strong>+ Agregar Curso</strong>, elegí curso y materia. <em>(Si es un laboratorio compartido ya creado por un colega, tocá <strong>Ver Curso</strong> para sumarte sin duplicar).</em></li>
+            <li><strong>Paso 1/3:</strong> Cargá los ítems numerados de los Planes 1 al 4.</li>
+            <li><strong>Paso 2/3:</strong> Marcá las fechas de las clases de Diciembre y Febrero.</li>
+            <li><strong>Paso 3/3:</strong> Elegí cada estudiante del desplegable y marcá en rojo lo que adeuda.</li>
+          </ul>
+        </div>
+
+        <!-- Bloque 2 -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-display font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">2</span>
+            <span>Seguimiento por clase y semáforo de contenidos</span>
+          </div>
+          <ul class="space-y-1 pl-8 list-disc text-slate-700">
+            <li>Hacé clic sobre un estudiante y completá <strong>Asistencia</strong>, <strong>Avance</strong> y <strong>Observación</strong> <em>(ej. "Rindió examen")</em>. Tocá <strong>Guardar</strong> debajo de la clase.</li>
+            <li><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Rojo = Adeuda</span> · <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Verde = Aprobado</span> <em>(pasa a verde automáticamente al cargar nota de 6 a 10 en ese contenido).</em></li>
+          </ul>
+        </div>
+
+        <!-- Bloque 3 -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-display font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0">3</span>
+            <span>Cierres Diciembre / Febrero y Calificación Definitiva</span>
+          </div>
+          <p class="pl-8 text-slate-600">
+            En Diciembre cerrás con nota (<strong>6 a 10</strong>) o <strong>EP</strong> (pasa a Febrero). La <strong>Calificación Definitiva</strong> se completa sola al aprobar o al cerrar Febrero (<em>Finalizado</em> o <em>ADEUDA</em>).
+          </p>
+        </div>
+
+        <!-- Bloque 4 -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+          <div class="font-display font-extrabold text-amber-950 text-xs sm:text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs shrink-0">4</span>
+            <span>Avisos, Planilla Oficial y Excel</span>
+          </div>
+          <p class="pl-8 text-amber-900">
+            Usá <strong>Dar Aviso</strong> para alertar a Dirección o Preceptores. Desde <strong>Planilla</strong> podés imprimir/PDF y con <strong>Descargar en Excel</strong> bajás tus cursos en <code>.xlsx</code>. Todo se guarda en la nube en tiempo real.
+          </p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeQuickGuideModal()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+  
   <!-- Modal Agregar Curso Nuevo -->
   <div id="add-course-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
@@ -3988,6 +4063,8 @@
 
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
+    function openQuickGuideModal() { document.getElementById('quick-guide-modal')?.classList.remove('hidden'); }
+    function closeQuickGuideModal() { document.getElementById('quick-guide-modal')?.classList.add('hidden'); }
     function downloadFullBackupJSON() {
       if (!canManageRosters()) return;
       const blob = new Blob([JSON.stringify({ app: 'PAA 2026/27 CEE', exportedAt: new Date().toISOString(), appState, rosters: COURSE_ROSTERS, docentesEmails: DOCENTES_EMAILS }, null, 2)], { type: 'application/json' });
