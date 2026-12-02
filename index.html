@@ -395,12 +395,18 @@
 
         <!-- Cabecera fija del curso activo -->
         <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             <button type="button" onclick="goBackOneStep()"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0"
               title="Volver a la pantalla anterior">
               <i class="fa-solid fa-arrow-left"></i>
-              <span>Volver</span>
+              <span class="hidden sm:inline">Volver</span>
+            </button>
+            <button type="button" onclick="exitCourseToHome()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition cursor-pointer shrink-0"
+              title="Ir al inicio donde están todos tus cursos">
+              <i class="fa-solid fa-folder-tree"></i>
+              <span>Mis Cursos</span>
             </button>
             <div class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs" id="active-course-badge">
               --
@@ -714,10 +720,16 @@
             <div id="students-cards-container" class="space-y-2.5"></div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              <button type="button" onclick="goBackOneStep()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Volver</span>
-              </button>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button type="button" onclick="goBackOneStep()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Volver</span>
+                </button>
+                <button type="button" onclick="exitCourseToHome()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-folder-tree"></i>
+                  <span>Mis Cursos</span>
+                </button>
+              </div>
               <button type="button" onclick="saveState(); switchTab('planilla')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
                 <i class="fa-solid fa-table-cells"></i>
                 <span>Ver Planilla Oficial / PDF</span>
@@ -780,7 +792,6 @@
           </div>
         </div>
 
-        <!-- Filtros por Curso y Estudiante -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Filtrar por Curso</label>
@@ -3147,7 +3158,6 @@
       const recs = appState.records.filter(r => r.estudiante === selectedStudentProfile && (selectedLegajoCourseFilter === 'ALL' || r.curso === selectedLegajoCourseFilter));
       const cursosDelAlumno = [...new Set(recs.map(r => r.curso))].join(', ');
 
-      // Cálculo de estadísticas individuales del estudiante
       let totalClasesConAsistencia = 0;
       let totalPresentes = 0;
       let totalAusentes = 0;
@@ -3186,7 +3196,6 @@
 
       box.innerHTML = `
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
-          <!-- Encabezado Legajo -->
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-[10px] font-extrabold uppercase tracking-wider mb-1">
@@ -3201,7 +3210,6 @@
             </div>
           </div>
 
-          <!-- KPIs Estadísticos del Estudiante -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="rounded-2xl p-3.5 border border-sky-200 bg-sky-50/70">
               <div class="text-xl font-display font-extrabold text-sky-900">${totalPresentes} P · ${totalAusentes} A</div>
@@ -3221,9 +3229,7 @@
             </div>
           </div>
 
-          <!-- Bloques Analíticos: Qué adeudaba vs Qué resulta después de Febrero -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Bloque 1: Materias y contenidos que adeudaba al iniciar -->
             <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
               <h4 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
                 <i class="fa-solid fa-book-open text-brand-600"></i>
@@ -3239,7 +3245,6 @@
               </div>
             </div>
 
-            <!-- Bloque 2: Resultado después de Febrero (Aprobadas vs Adeudadas Definitivas) -->
             <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
               <h4 class="font-display font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
                 <i class="fa-solid fa-flag-checkered text-indigo-600"></i>
@@ -3279,7 +3284,6 @@
             </div>
           </div>
 
-          <!-- Detalle cronológico completo por materia -->
           <div class="space-y-2.5 pt-2 border-t border-slate-100">
             <h4 class="font-display font-bold text-slate-800 text-xs uppercase tracking-wider">Detalle por Espacio Curricular</h4>
             ${recs.map(r => `
@@ -3653,7 +3657,6 @@
         teacherFilterBox.classList.toggle('md:flex', showMacro && !isDoe);
       }
 
-      // Pestañas visibles según rol (DOE solo ve Legajo y Estadísticas/Alertas)
       if (tabCarga) tabCarga.classList.toggle('hidden', isDoe);
       if (tabPlanilla) tabPlanilla.classList.toggle('hidden', isDoe);
       if (tabAviso) tabAviso.classList.toggle('hidden', isDoe);
